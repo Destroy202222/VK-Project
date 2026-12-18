@@ -17,52 +17,57 @@ p{color:#9eb3c9}
 input,textarea{width:100%;padding:13px;border:1px solid #36516c;border-radius:10px;background:#081727;color:white;margin:8px 0;font:inherit}
 textarea{min-height:110px}
 button{border:0;border-radius:10px;padding:12px 17px;background:#55b8ff;color:#061523;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
-button.secondary{background:#29435f;color:white}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .chat{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #29415d}
 .chat input{width:18px}
 #chats{max-height:300px;overflow:auto}
 #status{white-space:pre-wrap;color:#8ed4ff;margin-top:12px}
-.hidden{display:none}
 .warning{color:#ffe0a0;font-size:13px}
+.small{font-size:12px;color:#91a7bf}
 </style>
 </head>
 <body>
 <main>
+
 <h1>🦝 Енот Рассыл</h1>
 <p>Управление сообщениями в беседах ВКонтакте</p>
 
-<section class="card" id="authCard">
-<h2>Вход в аккаунт</h2>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Пароль">
-<button id="register">Регистрация</button>
-<button id="login" class="secondary">Войти</button>
-<button id="logout" class="secondary hidden">Выйти</button>
-<div id="authStatus"></div>
+<section class="card">
+<h2>Подключение сайта</h2>
+<p id="authStatus">Подключаем Supabase...</p>
+<button id="retryAuth">Повторить подключение</button>
 </section>
 
-<div id="app" class="hidden">
+<div id="app" style="display:none">
+
 <section class="card">
 <h2>1. Подключение ВК</h2>
+
 <input id="vkToken" type="password"
 placeholder="Токен доступа ВКонтакте">
+
 <button id="load">Загрузить беседы</button>
+
 <p class="warning">
-Токен используется только для текущих запросов.
-Не вставляйте его в публичные сообщения и не сохраняйте в GitHub.
+Не передавайте токен другим людям. Он используется
+только для запросов к VK API через серверную функцию.
+Не сохраняйте его в GitHub или Supabase.
 </p>
 </section>
 
 <section class="card">
 <h2>2. Выбор бесед</h2>
+
 <input id="search" placeholder="Поиск беседы">
+
 <div id="chats">Сначала загрузите беседы.</div>
+
 <p id="selectedCount">Выбрано: 0</p>
 </section>
 
 <section class="card">
 <h2>3. Сообщение</h2>
+
 <textarea id="message" maxlength="4000"
 placeholder="Введите текст сообщения"></textarea>
 
@@ -74,21 +79,25 @@ placeholder="Введите текст сообщения"></textarea>
 
 <p class="warning">
 За один запуск можно выбрать не более пяти бесед.
-Отправка выполняется один раз в каждую выбранную беседу.
+В каждую выбранную беседу отправляется одно сообщение.
 </p>
 
-<button id="send">Начать отправку</button>
+<button id="send" disabled>Начать отправку</button>
+
 <div id="status"></div>
 </section>
+
 </div>
+
+<p class="small">Енот Рассыл · Версия для Supabase и Vercel</p>
 </main>
 
 <script>
 const SUPABASE_URL =
 "https://tgyvafcsmuuyftzxhlge.supabase.co";
 
-// Используй свой публичный anon key из Supabase → Settings → API.
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRneXZhZmNzbXV1eWZ0enhobGdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODk3NjUsImV4cCI6MjExMzE2NTc2NX0.k68pbGUD_Q-q1LX_Krs_E7G8B7Yr7Mq-7g39geXCrF4";
+const SUPABASE_ANON_KEY =
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRneXZhZmNzbXV1eWZ0enhobGdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODk3NjUsImV4cCI6MjExMzE2NTc2NX0.k68pbGUD_Q-q1LX_Krs_E7G8B7Yr7Mq-7g39geXCrF4";
 
 const sb = window.supabase.createClient(
   SUPABASE_URL,
@@ -98,6 +107,7 @@ const sb = window.supabase.createClient(
 let chats = [];
 let selected = new Set();
 let busy = false;
+let ready = false;
 
 const $ = id => document.getElementById(id);
 
@@ -105,42 +115,40 @@ function status(text) {
   $("status").textContent = text;
 }
 
-async function refreshAuth() {
-  const { data } = await sb.auth.getSession();
-  const logged = !!data.session;
+async function initialize() {
+  $("authStatus").textContent = "Подключаем Supabase...";
+  $("send").disabled = true;
+  ready = false;
 
-  $("app").classList.toggle("hidden", !logged);
-  $("logout").classList.toggle("hidden", !logged);
-}
+  try {
+    let { data, error } = await sb.auth.getSession();
 
-async function auth(action) {
-  const email = $("email").value.trim();
-  const password = $("password").value;
+    if (error) throw error;
 
-  if (!email || !password) {
-    $("authStatus").textContent = "Введите email и пароль.";
-    return;
+    if (!data.session) {
+      const result = await sb.auth.signInAnonymously();
+
+      if (result.error) throw result.error;
+    }
+
+    const check = await sb.auth.getSession();
+
+    if (!check.data.session) {
+      throw new Error("Не удалось создать сессию");
+    }
+
+    ready = true;
+    $("authStatus").textContent =
+      "✓ Supabase подключён. Анонимная сессия активна.";
+
+    $("app").style.display = "block";
+    $("send").disabled = false;
+
+  } catch (error) {
+    $("authStatus").textContent =
+      "Ошибка подключения: " + error.message +
+      ". Проверьте Anonymous Sign-Ins и публичный ключ Supabase.";
   }
-
-  let result;
-
-  if (action === "register") {
-    result = await sb.auth.signUp({ email, password });
-  } else {
-    result = await sb.auth.signInWithPassword({ email, password });
-  }
-
-  if (result.error) {
-    $("authStatus").textContent = result.error.message;
-    return;
-  }
-
-  $("authStatus").textContent =
-    action === "register"
-      ? "Регистрация выполнена. Если включено подтверждение email, проверьте почту."
-      : "Вход выполнен.";
-
-  await refreshAuth();
 }
 
 async function invoke(body) {
@@ -155,21 +163,12 @@ async function invoke(body) {
   return data;
 }
 
-$("register").onclick = () => auth("register");
-$("login").onclick = () => auth("login");
-
-$("logout").onclick = async () => {
-  await sb.auth.signOut();
-  $("vkToken").value = "";
-  chats = [];
-  selected.clear();
-  $("chats").textContent = "Сначала загрузите беседы.";
-  await refreshAuth();
-};
+$("retryAuth").onclick = initialize;
 
 function renderChats() {
   const query = $("search").value.toLowerCase();
   const box = $("chats");
+
   box.innerHTML = "";
 
   const filtered = chats.filter(chat =>
@@ -196,6 +195,7 @@ function renderChats() {
           status("Можно выбрать максимум пять бесед.");
           return;
         }
+
         selected.add(chat.peer_id);
       } else {
         selected.delete(chat.peer_id);
@@ -233,17 +233,20 @@ $("load").onclick = async () => {
 
     chats = data.chats || [];
     selected.clear();
+
     renderChats();
 
     $("selectedCount").textContent = "Выбрано: 0";
+
     status("Загружено бесед: " + chats.length);
+
   } catch (error) {
     status("Ошибка: " + error.message);
   }
 };
 
 $("send").onclick = async () => {
-  if (busy) return;
+  if (busy || !ready) return;
 
   const token = $("vkToken").value.trim();
   const message = $("message").value.trim();
@@ -300,19 +303,26 @@ $("send").onclick = async () => {
     });
 
     status(lines.join("\n"));
+
   } catch (error) {
     status("Ошибка отправки: " + error.message);
+
   } finally {
     busy = false;
     $("send").disabled = false;
   }
 };
 
-sb.auth.onAuthStateChange(() => {
-  refreshAuth();
+sb.auth.onAuthStateChange((event, session) => {
+  if (!session && event === "SIGNED_OUT") {
+    ready = false;
+    $("app").style.display = "none";
+    initialize();
+  }
 });
 
-refreshAuth();
+initialize();
 </script>
+
 </body>
 </html>
