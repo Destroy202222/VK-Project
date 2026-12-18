@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Рассылка по беседам ВК</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--ink:#eaf0ff;--mute:#93a3cc;--line:rgba(150,180,255,.22);--acc:#4c8dff;--accd:#2358c9;--amb:#ffc94d;--bad:#ff8a8a;--ok:#5fe0a0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;touch-action:pan-x pan-y;overscroll-behavior:none}
+body{background:radial-gradient(120% 90% at 20% 0%,#1b2a6b 0%,#0b1230 55%,#070b1e 100%) fixed;color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+h1,h2{font-family:Unbounded,"Golos Text",sans-serif;font-weight:700;margin:0}
+#bg{position:fixed;inset:0;perspective:900px;overflow:hidden;pointer-events:none}
+#bg .layer{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--py,0deg)) rotateY(var(--px,0deg));transition:transform .15s}
+.fl{position:absolute;opacity:.55}
+.cube{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:spin var(--d,24s) linear infinite}
+.cube i{position:absolute;inset:0;border:1px solid rgba(150,185,255,.55);background:linear-gradient(135deg,rgba(76,141,255,.28),rgba(150,90,255,.14))}
+.cube i:nth-child(1){transform:translateZ(calc(var(--s)/2))}
+.cube i:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(3){transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+@keyframes spin{to{transform:rotateX(360deg) rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.cube{animation:none}}
+#login{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center;perspective:800px}
+#login p{max-width:360px;color:var(--mute);margin:0}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:14px 26px;font:600 1rem "Golos Text",sans-serif;cursor:pointer;box-shadow:0 6px 0 var(--accd),0 16px 24px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--accd),0 4px 8px rgba(0,0,0,.4)}
+.btn:disabled{opacity:.45;box-shadow:0 6px 0 var(--accd);transform:none;cursor:default}
+.btn.amb{background:var(--amb);color:#2a2000;box-shadow:0 6px 0 #b98a14,0 16px 24px rgba(0,0,0,.4)}
+.btn.amb:active{box-shadow:0 1px 0 #b98a14,0 4px 8px rgba(0,0,0,.4)}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+#app{position:relative;max-width:1100px;margin:0 auto;padding:18px 18px 40px;perspective:1400px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header h1{font-size:1.05rem;flex:1}
+header img{width:36px;height:36px;border-radius:50%;border:2px solid var(--acc);background:#222}
+.who{color:var(--mute);font-size:.9rem}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start;transform:rotateX(var(--ty,0deg)) rotateY(var(--tx,0deg));transition:transform .2s}
+.col{display:grid;gap:20px}
+.panel{display:block;background:rgba(18,27,66,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 30px 60px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.08) inset}
+.panel h2{font-size:.95rem;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+textarea,input[type=search]{width:100%;font:16px "Golos Text",sans-serif;color:var(--ink);background:rgba(5,9,28,.55);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+textarea{min-height:150px;resize:vertical}
+.mute{color:var(--mute);font-size:.9rem}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+#list{max-height:52vh;overflow:auto}
+.chat{display:flex;gap:12px;align-items:center;padding:11px 4px;border-top:1px solid var(--line)}
+.chat input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.chat label{flex:1;cursor:pointer;overflow-wrap:anywhere}
+.hist{padding:11px 0;border-top:1px solid var(--line)}
+.hist p{margin:0 0 3px;overflow-wrap:anywhere}
+.tabs,.mob{display:none}
+[hidden]{display:none!important}
+@media(max-width:860px){
+ #app{padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
+ .grid{display:block;transform:none}.col{display:block}
+ #app .panel{display:none}
+ #app[data-tab=send] #p-send,#app[data-tab=chats] #p-chats,#app[data-tab=hist] #p-hist{display:block}
+ #list{max-height:none}
+ .mob{display:inline-block}
+ .tabs{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));gap:6px;padding:6px;background:rgba(18,27,66,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+ .tabs button{flex:1;background:none;border:0;color:var(--mute);font:500 .9rem "Golos Text",sans-serif;padding:12px 4px;border-radius:12px}
+ .tabs button.on{background:var(--acc);color:#fff;box-shadow:0 3px 0 var(--accd)}
+}
+</style>
+</head>
+<body>
+<div id="bg"><div class="layer" id="layer"></div></div>
+
+<div id="login" hidden>
+  <div id="hero"></div>
+  <h1>Рассылка по беседам ВК</h1>
+  <p>Один текст, много бесед. Войдите через ВК, выберите беседы и отправьте сообщение от имени сообщества.</p>
+  <button class="btn" id="vkBtn">Войти через ВК</button>
+  <p class="bad" id="loginErr"></p>
+</div>
+
+<div id="app" data-tab="send" hidden>
+  <header>
+    <img id="ava" alt=""><h1>Рассылка</h1><span class="who" id="who"></span>
+    <button class="ghost" id="logout">Выйти</button>
+  </header>
+  <div class="grid" id="grid">
+    <div class="col">
+      <section class="panel" id="p-send">
+        <h2>Текст рассылки</h2>
+        <textarea id="text" placeholder="Введите текст сообщения"></textarea>
+        <div class="row">
+          <span class="mute" id="count">Выбрано бесед: 0</span>
+          <button class="ghost mob" id="goChats">Выбрать</button>
+          <button class="btn amb" id="send" disabled>Разослать</button>
+        </div>
+        <p id="status"></p>
+      </section>
+      <section class="panel" id="p-hist"><h2>История</h2><div id="hist"></div></section>
+    </div>
+    <section class="panel" id="p-chats">
+      <div class="row"><h2>Беседы</h2><button class="ghost" id="all">Выбрать все</button></div>
+      <input id="q" type="search" placeholder="Поиск по названию" style="margin-top:12px">
+      <div id="list"></div>
+      <p class="mute" id="empty" hidden>Бесед пока нет. Добавьте сообщество в беседу, и она появится здесь.</p>
+    </section>
+  </div>
+  <nav class="tabs">
+    <button data-t="send" class="on">Рассылка</button><button data-t="chats">Беседы</button><button data-t="hist">История</button>
+  </nav>
+</div>
+
+<script>
+const SUPABASE_URL = "https://tgyvafcsmuuyftzxhlge.supabase.co";
+const SUPABASE_KEY = "sb_publishable_apeJnZ2gOwNoGxN9P5JnhQ_WiGamzfD"; // публичный ключ
+const VK_APP_ID = "ВАШ_ID_ПРИЛОЖЕНИЯ_VK_ID"; // см. инструкцию
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (s) => document.querySelector(s);
+let chats = [], sel = new Set(), timer;
+
+/* ---- запрет приближения ---- */
+["gesturestart","gesturechange","gestureend"].forEach((e) => addEventListener(e, (x) => x.preventDefault()));
+addEventListener("wheel", (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && ["+","-","=","0"].includes(e.key)) e.preventDefault(); });
+document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+/* ---- 3D-фон ---- */
+const cube = (s, d) => `<div class="cube" style="--s:${s}px;--d:${d}s">${"<i></i>".repeat(6)}</div>`;
+$("#hero").innerHTML = cube(110, 16);
+$("#hero").style.cssText = "height:130px;display:flex;align-items:center;justify-content:center";
+[[8,10,90,70,30],[78,14,60,50,36],[16,70,120,40,44],[70,64,80,60,28],[46,38,40,30,52]].forEach(([x,y,s,o,d]) => {
+  const f = document.createElement("div"); f.className = "fl";
+  f.style.cssText = `left:${x}%;top:${y}%;opacity:${o/100};transform:translateZ(${s-100}px)`;
+  f.innerHTML = cube(s, d); $("#layer").append(f);
+});
+addEventListener("pointermove", (e) => {
+  if (innerWidth < 860) return;
+  const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5, r = document.documentElement.style;
+  r.setProperty("--px", nx * 10 + "deg"); r.setProperty("--py", -ny * 10 + "deg");
+  r.setProperty("--tx", nx * 2.4 + "deg"); r.setProperty("--ty", -ny * 2.4 + "deg");
+});
+
+/* ---- вход через VK ID (PKCE) ---- */
+const REDIRECT = location.origin + location.pathname;
+const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const rnd = (n) => b64(crypto.getRandomValues(new Uint8Array(n)));
+const errText = async (error, data) => data?.error || (error?.context ? (await error.context.json().catch(() => ({}))).error : "") || error?.message || "Ошибка";
+
+$("#vkBtn").onclick = async () => {
+  const v = rnd(48), state = rnd(16);
+  const ch = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)));
+  sessionStorage.setItem("pkce", JSON.stringify({ v, state }));
+  location.href = "https://id.vk.com/authorize?" + new URLSearchParams({
+    response_type: "code", client_id: VK_APP_ID, redirect_uri: REDIRECT, state,
+    code_challenge: ch, code_challenge_method: "S256", scope: "vkid.personal_info" });
+};
+
+async function finishLogin() {
+  const p = new URLSearchParams(location.search);
+  if (!p.get("code")) return;
+  const s = JSON.parse(sessionStorage.getItem("pkce") || "{}");
+  history.replaceState({}, "", location.pathname);
+  if (p.get("state") !== s.state) { $("#loginErr").textContent = "Вход не удался. Попробуйте ещё раз."; return; }
+  const { data, error } = await sb.functions.invoke("vk", { body: { action: "login", code: p.get("code"),
+    device_id: p.get("device_id"), code_verifier: s.v, state: s.state, redirect_uri: REDIRECT } });
+  if (error || data?.error) { $("#loginErr").textContent = await errText(error, data); return; }
+  const r = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: "magiclink" });
+  if (r.error) $("#loginErr").textContent = "Не удалось создать сессию: " + r.error.message;
+}
+
+function show(user) {
+  $("#login").hidden = !!user; $("#app").hidden = !user;
+  clearInterval(timer);
+  if (!user) return;
+  $("#who").textContent = user.user_metadata?.name || "";
+  $("#ava").src = user.user_metadata?.avatar || "";
+  load(); timer = setInterval(() => { if (!document.hidden) load(); }, 15000);
+}
+$("#logout").onclick = async () => { await sb.auth.signOut(); show(null); };
+
+/* ---- вкладки (телефон) ---- */
+const tab = (t) => { $("#app").dataset.tab = t; document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === t)); scrollTo(0, 0); };
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => tab(b.dataset.t)));
+$("#goChats").onclick = () => tab("chats");
+
+/* ---- беседы ---- */
+async function load() {
+  const { data } = await sb.from("chats").select("*").eq("active", true).order("created_at", { ascending: false });
+  chats = data || [];
+  sel = new Set([...sel].filter((id) => chats.some((c) => c.id === id)));
+  renderChats(); loadHistory();
+}
+const visible = () => { const q = $("#q").value.trim().toLowerCase(); return chats.filter((c) => (c.title || "").toLowerCase().includes(q)); };
+function renderChats() {
+  const box = $("#list"); box.textContent = "";
+  $("#empty").hidden = chats.length > 0;
+  visible().forEach((c) => {
+    const row = document.createElement("div"); row.className = "chat";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "c" + c.id; cb.checked = sel.has(c.id);
+    cb.onchange = () => { cb.checked ? sel.add(c.id) : sel.delete(c.id); updateCount(); };
+    const lb = document.createElement("label"); lb.htmlFor = cb.id; lb.textContent = c.title || "Без названия";
+    row.append(cb, lb); box.append(row);
+  });
+  updateCount();
+}
+function updateCount() { $("#count").textContent = "Выбрано бесед: " + sel.size; $("#send").disabled = sel.size === 0; }
+$("#q").oninput = renderChats;
+$("#all").onclick = () => { const v = visible(), every = v.every((c) => sel.has(c.id)); v.forEach((c) => (every ? sel.delete(c.id) : sel.add(c.id))); renderChats(); };
+
+/* ---- отправка ---- */
+$("#send").onclick = async () => {
+  const text = $("#text").value.trim(), st = $("#status"); st.className = "";
+  if (!text) { st.className = "bad"; st.textContent = "Введите текст."; return; }
+  if (!confirm("Отправить сообщение в беседы: " + sel.size + "?")) return;
+  $("#send").disabled = true; st.textContent = "Отправляем…";
+  const { data, error } = await sb.functions.invoke("vk", { body: { text, chat_ids: [...sel] } });
+  if (error || data?.error) { st.className = "bad"; st.textContent = "Ошибка: " + await errText(error, data); }
+  else { st.className = data.failed ? "bad" : "ok"; st.textContent = `Отправлено: ${data.sent}, с ошибкой: ${data.failed}`; if (!data.failed) $("#text").value = ""; }
+  load();
+};
+
+async function loadHistory() {
+  const { data } = await sb.from("broadcasts").select("id,text,created_at,deliveries(status,error,chats(title))").order("created_at", { ascending: false }).limit(10);
+  const box = $("#hist"); box.textContent = "";
+  if (!data?.length) { box.innerHTML = '<p class="mute">Рассылок пока не было.</p>'; return; }
+  data.forEach((b) => {
+    const ok = b.deliveries.filter((d) => d.status === "sent").length, bad = b.deliveries.filter((d) => d.status === "error");
+    const el = document.createElement("div"); el.className = "hist";
+    const p = document.createElement("p"); p.textContent = b.text.length > 120 ? b.text.slice(0, 120) + "…" : b.text;
+    const m = document.createElement("div"); m.className = "mute";
+    m.textContent = new Date(b.created_at).toLocaleString("ru-RU") + " · доставлено: " + ok;
+    if (bad.length) { const s = document.createElement("span"); s.className = "bad"; s.textContent = " · ошибок: " + bad.length + " (" + bad.map((d) => (d.chats?.title || "?") + ": " + d.error).join("; ") + ")"; m.append(s); }
+    el.append(p, m); box.append(el);
+  });
+}
+
+/* ---- старт ---- */
+(async () => {
+  await finishLogin();
+  const { data } = await sb.auth.getSession();
+  show(data.session?.user || null);
+})();
+</script>
+</body>
+</html>
