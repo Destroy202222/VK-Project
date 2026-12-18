@@ -1,276 +1,318 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Енот Рассыл — помощник ВК</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Енот Рассыл</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#081321;--panel:#101f33;--line:#263c57;--blue:#55b8ff;--muted:#91a7bf}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 15% 0%,#153b5c 0,transparent 42%),#081321;color:#edf6ff;font:15px/1.5 Inter,system-ui,Arial}
-main{max-width:980px;margin:36px auto;padding:0 18px}
-.brand{display:flex;align-items:center;gap:14px;margin-bottom:24px}
-.logo{width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#65c8ff,#1767b4);display:grid;place-items:center;font-weight:900;font-size:19px;box-shadow:0 12px 35px #1688cf55}
-.brand h1{font-size:25px;margin:0}
-.brand p{margin:2px 0;color:var(--muted)}
-.card{background:linear-gradient(145deg,#13263d,#0d1a2c);border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 18px 55px #0003}
-.step{display:flex;gap:12px;align-items:center;margin-bottom:14px}
-.num{width:30px;height:30px;border-radius:10px;background:#1e4f78;color:#bce6ff;display:grid;place-items:center;font-weight:800}
-h2{font-size:18px;margin:0}
-label{display:block;color:#c6d8e9;font-weight:650;margin:12px 0 7px}
-input,textarea{width:100%;border:1px solid #34516e;background:#081727;color:#fff;border-radius:12px;padding:13px;font:inherit;outline:none}
-textarea{min-height:110px;resize:vertical}
-input:focus,textarea:focus{border-color:var(--blue)}
-button{border:0;border-radius:12px;padding:12px 17px;font-weight:750;color:#04111d;background:linear-gradient(135deg,#83d4ff,#369ce7);cursor:pointer}
-button.secondary{background:#1b344e;color:#dceeff;border:1px solid #385675}
-button:disabled{opacity:.45;cursor:not-allowed}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.muted,.hint{color:var(--muted);font-size:13px}
-.warning{padding:12px 14px;border:1px solid #765d2b;background:#332b18;color:#ffe5a7;border-radius:12px;font-size:13px}
-.list{max-height:300px;overflow:auto;margin-top:12px}
-.chat{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #26384e}
-.chat span{flex:1}
-.status{margin-top:12px;color:#a8dfff;white-space:pre-wrap}
-.pill{font-size:12px;color:#a9dfff;background:#153b5a;padding:4px 8px;border-radius:99px}
+body{margin:0;background:#081321;color:#edf6ff;font:15px Arial,sans-serif}
+main{max-width:850px;margin:35px auto;padding:15px}
+.card{background:#11243a;border:1px solid #29415d;border-radius:17px;padding:20px;margin:15px 0}
+h1{margin:0 0 6px}
+h2{font-size:18px}
+p{color:#9eb3c9}
+input,textarea{width:100%;padding:13px;border:1px solid #36516c;border-radius:10px;background:#081727;color:white;margin:8px 0;font:inherit}
+textarea{min-height:110px}
+button{border:0;border-radius:10px;padding:12px 17px;background:#55b8ff;color:#061523;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
+button.secondary{background:#29435f;color:white}
+button:disabled{opacity:.5}
+.chat{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #29415d}
+.chat input{width:18px}
+#chats{max-height:300px;overflow:auto}
+#status{white-space:pre-wrap;color:#8ed4ff;margin-top:12px}
+.hidden{display:none}
+.warning{color:#ffe0a0;font-size:13px}
 </style>
 </head>
 <body>
 <main>
+<h1>🦝 Енот Рассыл</h1>
+<p>Управление сообщениями в беседах ВКонтакте</p>
 
-<header class="brand">
-<div class="logo">ER</div>
-<div>
-<h1>Енот Рассыл</h1>
-<p>Помощник для работы с беседами ВКонтакте</p>
-</div>
-</header>
+<section class="card" id="authCard">
+<h2>Вход в аккаунт</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Пароль">
+<button id="register">Регистрация</button>
+<button id="login" class="secondary">Войти</button>
+<button id="logout" class="secondary hidden">Выйти</button>
+<div id="authStatus"></div>
+</section>
 
+<div id="app" class="hidden">
 <section class="card">
-<div class="step">
-<div class="num">1</div>
-<h2>Подключение ВКонтакте</h2>
-</div>
-
-<p class="muted">Подключение личного профиля ВК через токен вашего собственного доверенного приложения.</p>
-
-<label for="token">Токен доступа</label>
-<input id="token" type="password" autocomplete="off" placeholder="Вставьте токен только на своём развёрнутом сайте">
-
-<div class="row" style="margin-top:12px">
-<button id="load">Загрузить мои беседы</button>
-<button class="secondary" id="clear">Очистить токен</button>
-</div>
-
-<div class="warning" style="margin-top:14px">
-Токен даёт доступ к функциям вашего аккаунта. Эта демо-страница держит его только в памяти вкладки, но любой JavaScript на странице потенциально может его прочитать. Не размещайте сайт на чужом домене и не отправляйте токен в Supabase.
-</div>
+<h2>1. Подключение ВК</h2>
+<input id="vkToken" type="password"
+placeholder="Токен доступа ВКонтакте">
+<button id="load">Загрузить беседы</button>
+<p class="warning">
+Токен используется только для текущих запросов.
+Не вставляйте его в публичные сообщения и не сохраняйте в GitHub.
+</p>
 </section>
 
 <section class="card">
-<div class="step">
-<div class="num">2</div>
-<h2>Выберите беседы</h2>
-<span class="pill" id="count">0 выбрано</span>
-</div>
-
-<input id="search" placeholder="Поиск по названию беседы">
-<div class="list" id="chats">
-<p class="muted">Сначала загрузите беседы.</p>
-</div>
+<h2>2. Выбор бесед</h2>
+<input id="search" placeholder="Поиск беседы">
+<div id="chats">Сначала загрузите беседы.</div>
+<p id="selectedCount">Выбрано: 0</p>
 </section>
 
 <section class="card">
-<div class="step">
-<div class="num">3</div>
-<h2>Текст сообщения</h2>
-</div>
+<h2>3. Сообщение</h2>
+<textarea id="message" maxlength="4000"
+placeholder="Введите текст сообщения"></textarea>
 
-<textarea id="message" maxlength="4000" placeholder="Введите сообщение..."></textarea>
+<label>
+<input type="checkbox" id="consent" style="width:auto">
+Я подтверждаю, что участники выбранных бесед согласились
+получать такие сообщения и отправка соответствует правилам ВК.
+</label>
 
-<p class="hint">
-Можно выбрать несколько бесед. Сайт подготовит отдельную ссылку для каждой; сообщение отправляйте вручную в открывшемся чате ВК.
+<p class="warning">
+За один запуск можно выбрать не более пяти бесед.
+Отправка выполняется один раз в каждую выбранную беседу.
 </p>
 
-<div class="row">
-<button id="prepare">Подготовить выбранные беседы</button>
-<button class="secondary" id="copy">Скопировать текст</button>
-</div>
-
-<div id="result" class="status"></div>
+<button id="send">Начать отправку</button>
+<div id="status"></div>
 </section>
-
-<footer class="muted">
-Енот Рассыл · Неофициальный пользовательский интерфейс. Не связан с VK.
-</footer>
-
+</div>
 </main>
 
 <script>
-let accessToken="", chats=[], selected=new Set();
+const SUPABASE_URL =
+"https://tgyvafcsmuuyftzxhlge.supabase.co";
 
-const $=id=>document.getElementById(id);
+// Используй свой публичный anon key из Supabase → Settings → API.
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRneXZhZmNzbXV1eWZ0enhobGdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODk3NjUsImV4cCI6MjExMzE2NTc2NX0.k68pbGUD_Q-q1LX_Krs_E7G8B7Yr7Mq-7g39geXCrF4";
 
-function render(){
- const q=$("search").value.toLowerCase();
- $("count").textContent=selected.size+" выбрано";
- $("chats").innerHTML="";
+const sb = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
 
- const filtered=chats.filter(c=>
-  (c.title||"Беседа").toLowerCase().includes(q)
- );
+let chats = [];
+let selected = new Set();
+let busy = false;
 
- if(!filtered.length){
-  $("chats").innerHTML='<p class="muted">Беседы не найдены.</p>';
-  return;
- }
+const $ = id => document.getElementById(id);
 
- for(const c of filtered){
-  const row=document.createElement("label");
-  row.className="chat";
-
-  const cb=document.createElement("input");
-  cb.type="checkbox";
-  cb.style.width="18px";
-  cb.checked=selected.has(c.peer_id);
-
-  cb.onchange=()=>{
-   cb.checked?selected.add(c.peer_id):selected.delete(c.peer_id);
-   $("count").textContent=selected.size+" выбрано";
-  };
-
-  const span=document.createElement("span");
-  span.textContent=c.title||("Беседа "+c.peer_id);
-
-  row.append(cb,span);
-  $("chats").append(row);
- }
+function status(text) {
+  $("status").textContent = text;
 }
 
-async function vk(method,params={}){
- const p=new URLSearchParams({
-  ...params,
-  access_token:accessToken,
-  v:"5.199"
- });
+async function refreshAuth() {
+  const { data } = await sb.auth.getSession();
+  const logged = !!data.session;
 
- const r=await fetch(
-  "https://api.vk.com/method/"+method,
-  {
-   method:"POST",
-   headers:{"Content-Type":"application/x-www-form-urlencoded"},
-   body:p
+  $("app").classList.toggle("hidden", !logged);
+  $("logout").classList.toggle("hidden", !logged);
+}
+
+async function auth(action) {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    $("authStatus").textContent = "Введите email и пароль.";
+    return;
   }
- );
 
- const j=await r.json();
+  let result;
 
- if(j.error){
-  throw new Error(j.error.error_msg||"Ошибка VK API");
- }
+  if (action === "register") {
+    result = await sb.auth.signUp({ email, password });
+  } else {
+    result = await sb.auth.signInWithPassword({ email, password });
+  }
 
- return j.response;
+  if (result.error) {
+    $("authStatus").textContent = result.error.message;
+    return;
+  }
+
+  $("authStatus").textContent =
+    action === "register"
+      ? "Регистрация выполнена. Если включено подтверждение email, проверьте почту."
+      : "Вход выполнен.";
+
+  await refreshAuth();
 }
 
-$("load").onclick=async()=>{
- accessToken=$("token").value.trim();
+async function invoke(body) {
+  const { data, error } = await sb.functions.invoke(
+    "vk-messenger",
+    { body }
+  );
 
- if(!accessToken){
-  $("result").textContent="Сначала вставьте токен.";
-  return;
- }
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
 
- $("result").textContent="Загружаю беседы…";
+  return data;
+}
 
- try{
-  const data=await vk("messages.getConversations",{
-   count:200,
-   filter:"all"
+$("register").onclick = () => auth("register");
+$("login").onclick = () => auth("login");
+
+$("logout").onclick = async () => {
+  await sb.auth.signOut();
+  $("vkToken").value = "";
+  chats = [];
+  selected.clear();
+  $("chats").textContent = "Сначала загрузите беседы.";
+  await refreshAuth();
+};
+
+function renderChats() {
+  const query = $("search").value.toLowerCase();
+  const box = $("chats");
+  box.innerHTML = "";
+
+  const filtered = chats.filter(chat =>
+    chat.title.toLowerCase().includes(query)
+  );
+
+  if (!filtered.length) {
+    box.textContent = "Беседы не найдены.";
+    return;
+  }
+
+  filtered.forEach(chat => {
+    const row = document.createElement("label");
+    row.className = "chat";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = selected.has(chat.peer_id);
+
+    checkbox.onchange = () => {
+      if (checkbox.checked) {
+        if (selected.size >= 5) {
+          checkbox.checked = false;
+          status("Можно выбрать максимум пять бесед.");
+          return;
+        }
+        selected.add(chat.peer_id);
+      } else {
+        selected.delete(chat.peer_id);
+      }
+
+      $("selectedCount").textContent =
+        "Выбрано: " + selected.size;
+    };
+
+    const title = document.createElement("span");
+    title.textContent = chat.title;
+
+    row.append(checkbox, title);
+    box.append(row);
+  });
+}
+
+$("search").oninput = renderChats;
+
+$("load").onclick = async () => {
+  const token = $("vkToken").value.trim();
+
+  if (!token) {
+    status("Вставьте токен ВК.");
+    return;
+  }
+
+  status("Загружаю беседы...");
+
+  try {
+    const data = await invoke({
+      action: "list",
+      token
+    });
+
+    chats = data.chats || [];
+    selected.clear();
+    renderChats();
+
+    $("selectedCount").textContent = "Выбрано: 0";
+    status("Загружено бесед: " + chats.length);
+  } catch (error) {
+    status("Ошибка: " + error.message);
+  }
+};
+
+$("send").onclick = async () => {
+  if (busy) return;
+
+  const token = $("vkToken").value.trim();
+  const message = $("message").value.trim();
+  const peerIds = [...selected];
+
+  if (!token || !message || !peerIds.length) {
+    status("Заполните токен, текст и выберите беседы.");
+    return;
+  }
+
+  if (!$("consent").checked) {
+    status("Подтвердите согласие участников.");
+    return;
+  }
+
+  if (peerIds.length > 5) {
+    status("Максимум пять бесед за запуск.");
+    return;
+  }
+
+  const names = peerIds.map(id => {
+    const chat = chats.find(c => c.peer_id === id);
+    return chat ? chat.title : String(id);
   });
 
-  chats=(data.items||[])
-   .filter(x=>x.conversation.peer.type==="chat")
-   .map(x=>({
-    peer_id:x.conversation.peer.id,
-    title:x.conversation.chat_settings?.title||"Беседа"
-   }));
+  const confirmed = confirm(
+    "Будет отправлено по одному сообщению в каждую беседу:\n\n" +
+    names.join("\n") +
+    "\n\nПродолжить?"
+  );
 
-  selected.clear();
-  render();
+  if (!confirmed) return;
 
-  $("result").textContent=
-   "Загружено бесед: "+chats.length+
-   ". Если запрос заблокирован браузером (CORS) или правами токена, используйте серверную OAuth-интеграцию.";
+  busy = true;
+  $("send").disabled = true;
+  status("Выполняется отправка...");
 
- }catch(e){
-  $("result").textContent=
-   "Не удалось загрузить беседы: "+e.message+
-   ". Возможны ограничения CORS или прав доступа токена.";
- }
+  try {
+    const result = await invoke({
+      action: "send",
+      token,
+      message,
+      peer_ids: peerIds,
+      consent_confirmed: true
+    });
+
+    const lines = (result.results || []).map(item => {
+      const chat = chats.find(c => c.peer_id === item.peer_id);
+      const name = chat?.title || item.peer_id;
+
+      return item.status === "sent"
+        ? "✓ " + name + " — отправлено"
+        : "✗ " + name + " — " + item.error;
+    });
+
+    status(lines.join("\n"));
+  } catch (error) {
+    status("Ошибка отправки: " + error.message);
+  } finally {
+    busy = false;
+    $("send").disabled = false;
+  }
 };
 
-$("clear").onclick=()=>{
- $("token").value="";
- accessToken="";
- chats=[];
- selected.clear();
- render();
- $("result").textContent="Токен очищен из памяти страницы.";
-};
+sb.auth.onAuthStateChange(() => {
+  refreshAuth();
+});
 
-$("search").oninput=render;
-
-$("copy").onclick=async()=>{
- const t=$("message").value;
-
- if(!t){
-  $("result").textContent="Введите текст сообщения.";
-  return;
- }
-
- try{
-  await navigator.clipboard.writeText(t);
-  $("result").textContent="Текст скопирован.";
- }catch{
-  $("result").textContent="Не удалось скопировать автоматически.";
- }
-};
-
-$("prepare").onclick=()=>{
- const message=$("message").value.trim();
-
- if(!message||!selected.size){
-  $("result").textContent="Введите текст и выберите хотя бы одну беседу.";
-  return;
- }
-
- const ids=[...selected];
-
- $("result").textContent=
-  "Подготовлено бесед: "+ids.length+
-  ". Откройте каждую беседу и отправьте сообщение вручную.";
-
- const wrap=document.createElement("div");
- wrap.className="list";
-
- ids.forEach(id=>{
-  const c=chats.find(x=>x.peer_id===id);
-
-  const a=document.createElement("a");
-  a.href="https://vk.com/im?sel="+id;
-  a.target="_blank";
-  a.rel="noopener";
-
-  a.textContent="Открыть: "+(c?.title||id);
-  a.style.display="block";
-  a.style.color="#8ed5ff";
-  a.style.padding="8px";
-
-  wrap.append(a);
- });
-
- $("result").append(wrap);
-};
+refreshAuth();
 </script>
 </body>
 </html>
