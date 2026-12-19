@@ -1,925 +1,530 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a18">
 <title>Енот Рассыл</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
-
+:root{
+ --bg:#080a18;--ink:#eef1ff;--mute:#8b93b8;--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.045);
+ --a1:#6c8cff;--a2:#35e0d0;--ok:#3ddc97;--bad:#ff6b8a;
+ --display:'Unbounded','Trebuchet MS',Arial,sans-serif;
+ --body:'Onest',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
 body{
- margin:0;
- background:#081321;
- color:#edf6ff;
- font:15px Arial,sans-serif;
+ margin:0;min-height:100vh;color:var(--ink);font:400 15px/1.55 var(--body);
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ background:radial-gradient(900px 600px at 12% -10%,#27327f66,transparent 60%),radial-gradient(800px 600px at 98% 8%,#0f6a8044,transparent 60%),var(--bg);
+ overflow-x:hidden;
 }
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.28}
+.bg i:nth-child(1){width:380px;height:380px;left:-120px;top:45%;background:#4a5cff}
+.bg i:nth-child(2){width:340px;height:340px;right:-100px;top:60%;background:#12b5c4}
+.bg i:nth-child(3){display:none}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.4px) 0 0/26px 26px;
+ -webkit-mask-image:linear-gradient(to bottom,#000,transparent 70%);mask-image:linear-gradient(to bottom,#000,transparent 70%)}
 
-main{
- max-width:850px;
- margin:35px auto;
- padding:15px;
-}
+main{max-width:1040px;margin:0 auto;padding:32px 18px 44px}
 
-.header{
- display:flex;
- align-items:center;
- gap:14px;
- margin-bottom:25px;
-}
+.header{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+/* логотип целиком из CSS: маска енота */
+.logo{position:relative;width:52px;height:52px;flex:none;border-radius:16px;margin-top:4px;
+ background:linear-gradient(140deg,var(--a1),var(--a2));
+ box-shadow:0 10px 28px -8px #35e0d099,inset 0 1px 0 #fff6;
+ transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s}
+.logo::before,.logo::after{content:"";position:absolute;top:-6px;width:17px;height:17px;border-radius:6px 6px 2px 2px;background:#6c8cff;z-index:-1}
+.logo::before{left:3px;transform:rotate(-18deg)}
+.logo::after{right:3px;transform:rotate(18deg);background:#4fb4e8}
+.logo i{position:absolute;left:7px;right:7px;top:19px;height:20px;border-radius:12px 12px 15px 15px;background:#0a0d22}
+.logo i::before,.logo i::after{content:"";position:absolute;top:6px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 9px #fffb}
+.logo i::before{left:7px}.logo i::after{right:7px}
+h1{margin:0;font:700 22px/1.2 var(--display);letter-spacing:-.02em}
+h2{margin:0 0 6px;font:600 16px/1.3 var(--display);letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.subtitle{color:var(--mute);margin:4px 0 0;font-size:14px}
+.userbar{margin-left:auto;display:flex;align-items:center;gap:10px}
+.who{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-weight:600;font-size:14px}
+.who::before{content:attr(data-i);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#06122a;font-weight:700;background:linear-gradient(135deg,var(--a1),var(--a2))}
 
-.logo{
- width:55px;
- height:55px;
- border-radius:17px;
- display:grid;
- place-items:center;
- background:linear-gradient(145deg,#83d4ff,#1767b4);
- font-size:25px;
-}
+.card{position:relative;border-radius:24px;padding:24px;margin:0 0 20px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+ border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 50px -24px #000c;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card h2 .n{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;font-size:13px;color:#06122a;background:linear-gradient(135deg,var(--a1),var(--a2))}
+#authCard{max-width:460px;margin:34px auto}
+#app{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start}
+#app>.card:nth-child(2){grid-column:2;grid-row:1/span 2}
+#app>.card:nth-child(4){grid-column:1/-1}
 
-h1{margin:0;font-size:27px}
-h2{font-size:19px;margin-top:0}
+label.f{display:block;margin:16px 0 2px;color:#b9c0e3;font-weight:500;font-size:13px}
+input,textarea{width:100%;padding:14px 15px;margin:6px 0;border-radius:14px;border:1px solid var(--line);background:rgba(4,6,18,.55);color:#fff;font:500 16px var(--body);outline:none;transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#59618a}
+input:focus,textarea:focus{border-color:var(--a1);box-shadow:0 0 0 4px #6c8cff26}
+textarea{min-height:130px;resize:vertical}
 
-.subtitle{color:#91a7bf;margin-top:6px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:600 15px var(--body);color:#06122a;border:0;border-radius:14px;padding:13px 20px;margin:6px 8px 6px 0;cursor:pointer;
+ background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 12px 26px -12px #35e0d0cc,inset 0 1px 0 #fff5;transition:transform .15s,filter .15s,background .15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.07)}
+button:active:not(:disabled){transform:translateY(1px) scale(.99)}
+button:focus-visible,.chat:focus-within{outline:2px solid #fff;outline-offset:3px}
+button.secondary{color:var(--ink);background:var(--glass);border:1px solid var(--line);box-shadow:none}
+button.secondary:hover{background:rgba(255,255,255,.09)}
+button.danger{color:#fff;background:linear-gradient(135deg,#ff6b8a,#e0445f);box-shadow:0 12px 26px -12px #ff6b8acc,inset 0 1px 0 #fff4}
+button.go{width:100%;margin:18px 0 6px;padding:17px;font-size:16px}
+button:disabled{opacity:.38;filter:grayscale(.6);cursor:not-allowed;transform:none}
+.ic{display:inline-block;flex:none}
+.ic.play{width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent;border-radius:2px}
+.ic.stop{width:12px;height:12px;border-radius:3px;background:currentColor}
 
-.card{
- background:linear-gradient(145deg,#13263d,#0d1a2c);
- border:1px solid #29415d;
- border-radius:18px;
- padding:20px;
- margin:16px 0;
- box-shadow:0 15px 40px #0003;
-}
+.tabs{display:flex;gap:4px;margin:16px 0 6px;padding:5px;border-radius:16px;background:rgba(4,6,18,.5);border:1px solid var(--line)}
+.tabs button{flex:1;margin:0;padding:11px;border-radius:12px}
+.tabs button.secondary{background:transparent;border:0;color:var(--mute)}
 
-input,textarea{
- width:100%;
- padding:13px;
- border:1px solid #36516c;
- border-radius:11px;
- background:#081727;
- color:white;
- margin:8px 0;
- font:inherit;
- outline:none;
-}
+#chats{max-height:430px;overflow:auto;margin-top:12px;display:grid;gap:9px;color:var(--mute);padding-right:2px}
+.chat{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:14px;cursor:pointer;color:var(--ink);background:var(--glass);border:1px solid var(--line);transition:border-color .15s,background .15s}
+.chat:hover{background:rgba(255,255,255,.07)}
+.chat.on{border-color:#6c8cffb0;background:linear-gradient(135deg,#6c8cff24,#35e0d012)}
+.chat span{flex:1;font-weight:500;overflow-wrap:anywhere}
+.chat input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;padding:0;flex:none;border-radius:8px;display:grid;place-items:center;background:rgba(4,6,18,.6);border:1.5px solid #3b4678;box-shadow:none}
+.chat input:checked{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent}
+.chat input:checked::after{content:"";width:6px;height:11px;margin-top:-2px;border:solid #06122a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 
-input:focus,textarea:focus{
- border-color:#55b8ff;
-}
-
-textarea{
- min-height:115px;
- resize:vertical;
-}
-
-button{
- border:0;
- border-radius:11px;
- padding:13px 17px;
- background:linear-gradient(135deg,#83d4ff,#369ce7);
- color:#061523;
- font-weight:bold;
- cursor:pointer;
- margin:5px 4px 5px 0;
-}
-
-button.secondary{
- background:#29435f;
- color:white;
-}
-
-button:disabled{
- opacity:.5;
- cursor:not-allowed;
-}
-
-.tabs{
- display:flex;
- gap:8px;
- margin-bottom:15px;
-}
-
-.tabs button{flex:1}
-
-.chat{
- display:flex;
- align-items:center;
- gap:12px;
- padding:12px 5px;
- border-bottom:1px solid #29415d;
- cursor:pointer;
-}
-
-.chat input{
- width:19px;
- height:19px;
- margin:0;
-}
-
-.chat span{flex:1}
-
-#chats{
- max-height:330px;
- overflow:auto;
- margin-top:12px;
-}
-
-#status,#authStatus{
- white-space:pre-wrap;
- color:#8ed4ff;
- margin-top:12px;
- overflow-wrap:anywhere;
-}
-
-.warning{
- color:#ffe0a0;
- font-size:13px;
- line-height:1.5;
-}
-
-.small{
- font-size:12px;
- color:#91a7bf;
-}
-
+.pill{display:inline-block;padding:7px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:#c8d4ff;font-weight:600;font-size:13px}
+.divider{height:1px;margin:16px 0;background:var(--line)}
+.warning{color:#ffd98a;font-size:13px;margin:12px 0 0}
+.small{font-size:12.5px;color:var(--mute);margin:6px 0 0}
 .hidden{display:none!important}
 
-.pill{
- display:inline-block;
- padding:5px 10px;
- background:#153b5a;
- border-radius:20px;
- color:#a9dfff;
- font-size:12px;
-}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{margin:0;padding:8px 15px;font-size:13px;border-radius:999px;color:var(--ink);background:var(--glass);border:1px solid var(--line);box-shadow:none}
+.chips button.on{color:#06122a;border-color:transparent;background:linear-gradient(135deg,var(--a1),var(--a2))}
+.timerrow{display:flex;align-items:center;gap:12px}
+.timerrow input{max-width:120px;text-align:center;font:600 20px var(--display)}
+.timerrow b{color:var(--mute);font-weight:400;font-size:14px}
 
-.divider{
- height:1px;
- background:#29415d;
- margin:15px 0;
-}
+.dial{display:grid;place-items:center;margin:10px 0 6px}
+.ring{position:relative;width:210px;height:210px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(108,140,255,.12),transparent 68%)}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.ring .track{stroke:rgba(255,255,255,.08)}
+.ring .bar{stroke:url(#g);stroke-dasharray:314.16;stroke-dashoffset:0;filter:drop-shadow(0 0 5px #35e0d099);transition:stroke-dashoffset .25s linear}
+.ring .t{position:relative;text-align:center}
+.ring .t b{display:block;font:600 32px/1.1 var(--display);letter-spacing:-.02em}
+.ring .t small{color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{padding:14px 8px;border-radius:16px;text-align:center;background:var(--glass);border:1px solid var(--line)}
+.stat b{display:block;font:600 20px var(--display)}
+.stat small{color:var(--mute);font-size:12px}
+.stat.ok b{color:var(--ok)}.stat.bad b{color:var(--bad)}
+#cur{text-align:center;color:#c8d4ff;font-weight:500;overflow-wrap:anywhere;min-height:24px}
+#log{max-height:160px;overflow:auto;margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(4,6,18,.55);border:1px solid var(--line);font-size:13px;line-height:1.8}
+#log div::before{content:"";display:inline-block;width:7px;height:7px;margin-right:10px;border-radius:50%;background:currentColor;vertical-align:middle}
+#log div.ok{color:var(--ok)}#log div.bad{color:var(--bad)}#log div.info{color:var(--mute)}
 
-.footer{
- color:#718ba5;
- font-size:12px;
- text-align:center;
- margin:25px 0;
-}
+#status,#authStatus{white-space:pre-wrap;color:#9fd8ff;margin-top:12px;overflow-wrap:anywhere;font-weight:500}
+.footer{color:#586088;font-size:12px;text-align:center;margin:10px 0 0}
 
-@media(max-width:500px){
- main{margin:15px auto;padding:12px}
- .card{padding:16px}
- h1{font-size:23px}
+@media(max-width:860px){
+ #app{display:block}
 }
+@media(max-width:520px){
+ main{padding:20px 12px 32px}
+ .card{padding:18px;border-radius:20px}
+ h1{font-size:19px}
+ .header{flex-wrap:wrap}.userbar{margin-left:0;width:100%}
+ .ring{width:190px;height:190px}.ring .t b{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 
 <body>
+<div class="bg"><i></i><i></i><i></i></div>
 <main>
 
 <header class="header">
- <div class="logo">🦝</div>
+ <div class="logo" id="logo"><i></i></div>
  <div>
   <h1>Енот Рассыл</h1>
-  <div class="subtitle">
-   Управление сообщениями в беседах ВКонтакте
-  </div>
+  <p class="subtitle">Сообщения в беседы ВКонтакте по таймеру</p>
+ </div>
+ <div class="userbar hidden" id="userbar">
+  <div class="who" id="who"></div>
+  <button id="logout" class="secondary" style="margin:0;padding:10px 16px">Выйти</button>
  </div>
 </header>
 
 <!-- АВТОРИЗАЦИЯ -->
-
-<section class="card" id="authCard">
-
- <h2>Аккаунт Енот Рассыл</h2>
-
+<section class="card tilt" id="authCard">
+ <h2>Аккаунт</h2>
  <div class="tabs">
   <button id="showRegister">Регистрация</button>
   <button id="showLogin" class="secondary">Вход</button>
  </div>
 
  <div id="registerForm">
-
-  <label>Придумайте никнейм</label>
-  <input
-   id="regUsername"
-   placeholder="Например: Shuga123"
-   maxlength="20"
-   autocomplete="username"
-  >
-
-  <label>Придумайте пароль</label>
-  <input
-   id="regPassword"
-   type="password"
-   placeholder="Минимум 8 символов"
-   autocomplete="new-password"
-  >
-
-  <label>Повторите пароль</label>
-  <input
-   id="regPassword2"
-   type="password"
-   placeholder="Повторите пароль"
-   autocomplete="new-password"
-  >
-
+  <label class="f" for="regUsername">Никнейм</label>
+  <input id="regUsername" placeholder="Например: Shuga123" maxlength="20" autocomplete="username">
+  <label class="f" for="regPassword">Пароль</label>
+  <input id="regPassword" type="password" placeholder="Минимум 8 символов" autocomplete="new-password">
+  <label class="f" for="regPassword2">Повторите пароль</label>
+  <input id="regPassword2" type="password" placeholder="Ещё раз пароль" autocomplete="new-password">
   <button id="register">Создать аккаунт</button>
-
  </div>
 
  <div id="loginForm" class="hidden">
-
-  <label>Ваш никнейм</label>
-  <input
-   id="loginUsername"
-   placeholder="Введите никнейм"
-   maxlength="20"
-   autocomplete="username"
-  >
-
-  <label>Ваш пароль</label>
-  <input
-   id="loginPassword"
-   type="password"
-   placeholder="Введите пароль"
-   autocomplete="current-password"
-  >
-
-  <button id="login">Войти в аккаунт</button>
-
+  <label class="f" for="loginUsername">Никнейм</label>
+  <input id="loginUsername" placeholder="Введите никнейм" maxlength="20" autocomplete="username">
+  <label class="f" for="loginPassword">Пароль</label>
+  <input id="loginPassword" type="password" placeholder="Введите пароль" autocomplete="current-password">
+  <button id="login">Войти</button>
  </div>
 
- <button id="logout" class="secondary hidden">
-  Выйти из аккаунта
- </button>
-
- <div id="authStatus">
-  Проверяем подключение...
- </div>
-
+ <div id="authStatus">Проверяем подключение...</div>
  <div class="divider"></div>
-
- <p class="small">
-  Для регистрации используется никнейм и пароль.
-  Настоящая электронная почта не требуется.
- </p>
-
+ <p class="small">Нужны только никнейм и пароль. Электронная почта не требуется.</p>
 </section>
 
-<!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
-
+<!-- ПРИЛОЖЕНИЕ -->
 <div id="app" class="hidden">
 
- <section class="card">
-
-  <h2>1. Подключение ВКонтакте</h2>
-
-  <p class="subtitle">
-   Подключите свой личный профиль ВК.
-  </p>
-
-  <input
-   id="vkToken"
-   type="password"
-   placeholder="Вставьте токен доступа ВК"
-   autocomplete="off"
-  >
-
-  <button id="load">
-   Загрузить мои беседы
-  </button>
-
-  <p class="warning">
-   Не передавайте токен другим людям.
-   Не сохраняйте его в GitHub или публичных файлах.
-   Токен используется только для запросов к серверной функции.
-  </p>
-
+ <section class="card tilt">
+  <h2><span class="n">1</span>Подключение ВКонтакте</h2>
+  <p class="subtitle">Вставьте токен доступа от своего профиля.</p>
+  <input id="vkToken" type="password" placeholder="Токен доступа ВК" autocomplete="off">
+  <button id="load">Загрузить беседы</button>
+  <p class="warning">Не передавайте токен другим людям и не храните его в GitHub или публичных файлах.</p>
  </section>
 
- <section class="card">
+ <section class="card tilt">
+  <h2><span class="n">2</span>Выбор бесед</h2>
+  <p class="subtitle">Можно выбрать до пяти бесед. Сообщения пойдут по кругу.</p>
+  <input id="search" placeholder="Поиск по названию беседы">
+  <div id="chats">Сначала загрузите беседы.</div>
+  <div class="divider"></div>
+  <span class="pill" id="selectedCount">Выбрано: 0</span>
+ </section>
 
-  <h2>2. Выбор бесед</h2>
+ <section class="card tilt">
+  <h2><span class="n">3</span>Сообщение и таймер</h2>
+  <textarea id="message" maxlength="4000" placeholder="Введите текст сообщения..."></textarea>
+  <p class="small">До 4000 символов.</p>
 
-  <p class="subtitle">
-   Выберите беседы, участники которых согласились
-   получать сообщения.
-  </p>
-
-  <input
-   id="search"
-   placeholder="Поиск по названию беседы"
-  >
-
-  <div id="chats">
-   Сначала загрузите беседы.
+  <label class="f">Сколько минут рассылать</label>
+  <div class="chips" id="chips">
+   <button type="button" data-m="1">1 мин</button>
+   <button type="button" data-m="5">5 мин</button>
+   <button type="button" data-m="10">10 мин</button>
+   <button type="button" data-m="30">30 мин</button>
+   <button type="button" data-m="60">1 час</button>
   </div>
+  <div class="timerrow">
+   <input id="minutes" type="number" inputmode="numeric" min="1" max="720" value="5">
+   <b>мин (от 1 до 720)</b>
+  </div>
+  <p class="small" id="estimate"></p>
 
-  <div class="divider"></div>
-
-  <span class="pill" id="selectedCount">
-   Выбрано: 0
-  </span>
-
+  <button id="send" class="go" disabled><span class="ic play"></span>Запустить рассылку</button>
+  <div id="status"></div>
  </section>
 
- <section class="card">
-
-  <h2>3. Сообщение</h2>
-
-  <textarea
-   id="message"
-   maxlength="4000"
-   placeholder="Введите текст сообщения..."
-  ></textarea>
-
-  <p class="small">
-   Максимальная длина сообщения — 4000 символов.
-  </p>
-
-  <div class="divider"></div>
-
-  <label style="display:flex;gap:10px;align-items:flex-start">
-   <input
-    type="checkbox"
-    id="consent"
-    style="width:19px;min-width:19px;margin-top:2px"
-   >
-   <span>
-    Я подтверждаю, что участники выбранных бесед
-    согласились получать такие сообщения и отправка
-    соответствует правилам ВКонтакте.
-   </span>
-  </label>
-
-  <p class="warning">
-   За один запуск можно выбрать не более пяти бесед.
-   В каждую выбранную беседу отправляется одно сообщение.
-  </p>
-
-  <button id="send" disabled>
-   Начать отправку
-  </button>
-
-  <div id="status"></div>
-
+ <section class="card tilt hidden" id="runCard">
+  <h2>Рассылка</h2>
+  <div class="dial">
+   <div class="ring">
+    <svg viewBox="0 0 120 120">
+     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6c8cff"/><stop offset="1" stop-color="#35e0d0"/></linearGradient></defs>
+     <circle class="track" cx="60" cy="60" r="50"/>
+     <circle class="bar" id="bar" cx="60" cy="60" r="50"/>
+    </svg>
+    <div class="t"><b id="timeLeft">00:00</b><small id="ringNote">осталось</small></div>
+   </div>
+  </div>
+  <div class="stats">
+   <div class="stat ok"><b id="nSent">0</b><small>отправлено</small></div>
+   <div class="stat bad"><b id="nFail">0</b><small>ошибок</small></div>
+   <div class="stat"><b id="nextIn">—</b><small>до следующей</small></div>
+  </div>
+  <div id="cur"></div>
+  <div id="log"></div>
+  <button id="stop" class="danger" style="width:100%;margin-top:14px"><span class="ic stop"></span>Остановить</button>
+  <p class="small">Не закрывайте вкладку, пока идёт рассылка: таймер работает в браузере.</p>
  </section>
 
 </div>
 
-<footer class="footer">
- Енот Рассыл · Supabase + Vercel
-</footer>
-
+<footer class="footer">Енот Рассыл · Supabase + Vercel</footer>
 </main>
 
 <script>
+// ===== SUPABASE =====
+const SUPABASE_URL = "https://tgyvafcsmuuyftzxhlge.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRneXZhZmNzbXV1eWZ0enhobGdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODk3NjUsImV4cCI6MjExMzE2NTc2NX0.k68pbGUD_Q-q1LX_Krs_E7G8B7Yr7Mq-7g39geXCrF4";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// ===================================
-// SUPABASE
-// ===================================
-
-const SUPABASE_URL =
-"https://tgyvafcsmuuyftzxhlge.supabase.co";
-
-const SUPABASE_ANON_KEY =
-"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRneXZhZmNzbXV1eWZ0enhobGdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODk3NjUsImV4cCI6MjExMzE2NTc2NX0.k68pbGUD_Q-q1LX_Krs_E7G8B7Yr7Mq-7g39geXCrF4";
-
-const sb = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_ANON_KEY
-);
-
-// ===================================
-// СОСТОЯНИЕ
-// ===================================
-
-let chats = [];
-let selected = new Set();
-let busy = false;
-let ready = false;
-
+// ===== СОСТОЯНИЕ =====
+const INTERVAL = 10000;      // одна отправка раз в 10 секунд
+const MAX_FAILS = 5;         // авто-стоп после 5 ошибок подряд
+let chats = [], selected = new Set(), ready = false, run = null, wake = null;
 const $ = id => document.getElementById(id);
+const status = t => $("status").textContent = t;
+const usernameEmail = u => u.trim().toLowerCase() + "@enot.invalid";
+const validUsername = u => /^[a-zA-Z0-9_]{3,20}$/.test(u);
 
-function status(text){
- $("status").textContent = text;
+// ===== 3D-НАКЛОН ОТ КУРСОРА (только на ПК) =====
+if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+ document.querySelectorAll(".tilt").forEach(el => {
+  el.addEventListener("pointermove", e => {
+   const r = el.getBoundingClientRect();
+   el.style.setProperty("--ry", (((e.clientX - r.left) / r.width - .5) * 3).toFixed(2) + "deg");
+   el.style.setProperty("--rx", ((.5 - (e.clientY - r.top) / r.height) * 3).toFixed(2) + "deg");
+  });
+  el.addEventListener("pointerleave", () => { el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); });
+ });
+ addEventListener("pointermove", e => {
+  const l = $("logo");
+  l.style.setProperty("--ry", ((e.clientX / innerWidth - .5) * 40).toFixed(1) + "deg");
+  l.style.setProperty("--rx", ((.5 - e.clientY / innerHeight) * 30).toFixed(1) + "deg");
+ });
 }
 
-// ===================================
-// НИКНЕЙМ
-// ===================================
-
-function usernameEmail(username){
- return username.trim().toLowerCase()
-  + "@enot.invalid";
-}
-
-function validUsername(username){
- return /^[a-zA-Z0-9_]{3,20}$/.test(username);
-}
-
-// ===================================
-// ПЕРЕКЛЮЧЕНИЕ ФОРМ
-// ===================================
-
-function showForm(form){
-
- $("registerForm").classList.toggle(
-  "hidden",
-  form !== "register"
- );
-
- $("loginForm").classList.toggle(
-  "hidden",
-  form !== "login"
- );
-
+// ===== ВКЛАДКИ ВХОДА =====
+let tab = "register";
+function showForm(form) {
+ tab = form;
+ $("registerForm").classList.toggle("hidden", form !== "register");
+ $("loginForm").classList.toggle("hidden", form !== "login");
+ $("showRegister").classList.toggle("secondary", form !== "register");
+ $("showLogin").classList.toggle("secondary", form !== "login");
  $("authStatus").textContent = "";
 }
-
 $("showRegister").onclick = () => showForm("register");
 $("showLogin").onclick = () => showForm("login");
 
-// ===================================
-// ПРОВЕРКА АВТОРИЗАЦИИ
-// ===================================
-
-async function updateAuthUI(){
-
- const {data,error} = await sb.auth.getSession();
-
- if(error){
-  $("authStatus").textContent = error.message;
-  return;
- }
-
- const loggedIn = !!data.session;
-
- $("app").classList.toggle("hidden",!loggedIn);
-
- $("logout").classList.toggle(
-  "hidden",
-  !loggedIn
- );
-
- $("registerForm").classList.toggle(
-  "hidden",
-  loggedIn || $("loginForm").style.display === "block"
- );
-
- $("authStatus").textContent = loggedIn
-  ? "✓ Вы вошли в аккаунт."
-  : "Войдите или создайте аккаунт.";
-
+// ===== СОСТОЯНИЕ АВТОРИЗАЦИИ =====
+async function updateAuthUI() {
+ const { data, error } = await sb.auth.getSession();
+ if (error) { $("authStatus").textContent = error.message; return; }
+ const session = data.session, loggedIn = !!session;
  ready = loggedIn;
-
- if(!loggedIn){
-  $("send").disabled = true;
- }else{
-  $("send").disabled = false;
- }
+ $("authCard").classList.toggle("hidden", loggedIn);
+ $("app").classList.toggle("hidden", !loggedIn);
+ $("userbar").classList.toggle("hidden", !loggedIn);
+ if (loggedIn) const nm = session.user.user_metadata?.username || "аккаунт"; $("who").textContent = nm; $("who").dataset.i = nm[0].toUpperCase();
+ else { if (run?.active) finish("Вы вышли из аккаунта"); $("authStatus").textContent = "Войдите или создайте аккаунт."; }
+ refresh();
 }
 
-// ===================================
-// РЕГИСТРАЦИЯ
-// ===================================
-
 $("register").onclick = async () => {
-
- const username = $("regUsername").value.trim();
- const password = $("regPassword").value;
- const password2 = $("regPassword2").value;
-
- if(!validUsername(username)){
-  $("authStatus").textContent =
-   "Ник должен содержать 3–20 символов: латинские буквы, цифры или _";
-  return;
- }
-
- if(password.length < 8){
-  $("authStatus").textContent =
-   "Пароль должен содержать минимум 8 символов.";
-  return;
- }
-
- if(password !== password2){
-  $("authStatus").textContent =
-   "Пароли не совпадают.";
-  return;
- }
-
- $("register").disabled = true;
- $("authStatus").textContent = "Создаём аккаунт...";
-
- try{
-
-  const {data,error} = await sb.auth.signUp({
-
-   email:usernameEmail(username),
-
-   password,
-
-   options:{
-    data:{
-     username:username.toLowerCase()
-    }
-   }
-
-  });
-
-  if(error) throw error;
-
-  if(!data.session){
-
-   $("authStatus").textContent =
-    "Аккаунт создан, но автоматический вход не выполнен. " +
-    "Проверьте настройку Confirm email в Supabase.";
-
-   return;
-  }
-
-  $("authStatus").textContent =
-   "Аккаунт успешно создан!";
-
+ const username = $("regUsername").value.trim(), password = $("regPassword").value;
+ if (!validUsername(username)) return $("authStatus").textContent = "Ник: 3–20 символов, латинские буквы, цифры или _";
+ if (password.length < 8) return $("authStatus").textContent = "Пароль должен содержать минимум 8 символов.";
+ if (password !== $("regPassword2").value) return $("authStatus").textContent = "Пароли не совпадают.";
+ $("register").disabled = true; $("authStatus").textContent = "Создаём аккаунт...";
+ try {
+  const { data, error } = await sb.auth.signUp({ email: usernameEmail(username), password, options: { data: { username: username.toLowerCase() } } });
+  if (error) throw error;
+  if (!data.session) { $("authStatus").textContent = "Аккаунт создан, но вход не выполнен. Проверьте настройку Confirm email в Supabase."; return; }
   await updateAuthUI();
-
- }catch(error){
-
-  $("authStatus").textContent =
-   "Ошибка регистрации: " + error.message;
-
- }finally{
-
-  $("register").disabled = false;
-
- }
-
+ } catch (e) { $("authStatus").textContent = "Ошибка регистрации: " + e.message; }
+ finally { $("register").disabled = false; }
 };
-
-// ===================================
-// ВХОД
-// ===================================
 
 $("login").onclick = async () => {
-
- const username = $("loginUsername").value.trim();
- const password = $("loginPassword").value;
-
- if(!validUsername(username) || !password){
-
-  $("authStatus").textContent =
-   "Введите корректный никнейм и пароль.";
-
-  return;
- }
-
- $("login").disabled = true;
- $("authStatus").textContent = "Выполняется вход...";
-
- try{
-
-  const {error} = await sb.auth.signInWithPassword({
-
-   email:usernameEmail(username),
-
-   password
-
-  });
-
-  if(error) throw error;
-
-  $("authStatus").textContent =
-   "Вход выполнен!";
-
+ const username = $("loginUsername").value.trim(), password = $("loginPassword").value;
+ if (!validUsername(username) || !password) return $("authStatus").textContent = "Введите корректный никнейм и пароль.";
+ $("login").disabled = true; $("authStatus").textContent = "Выполняется вход...";
+ try {
+  const { error } = await sb.auth.signInWithPassword({ email: usernameEmail(username), password });
+  if (error) throw error;
   await updateAuthUI();
-
- }catch(error){
-
-  $("authStatus").textContent =
-   "Не удалось войти. Проверьте никнейм и пароль.";
-
- }finally{
-
-  $("login").disabled = false;
-
- }
-
+ } catch (e) { $("authStatus").textContent = "Не удалось войти. Проверьте никнейм и пароль."; }
+ finally { $("login").disabled = false; }
 };
-
-// ===================================
-// ВЫХОД
-// ===================================
 
 $("logout").onclick = async () => {
-
+ if (run?.active) finish("Вы вышли из аккаунта");
  await sb.auth.signOut();
-
- $("vkToken").value = "";
- $("message").value = "";
- $("consent").checked = false;
-
- chats = [];
- selected.clear();
-
- $("chats").textContent =
-  "Сначала войдите и загрузите беседы.";
-
- $("selectedCount").textContent =
-  "Выбрано: 0";
-
+ $("vkToken").value = ""; $("message").value = "";
+ chats = []; selected.clear();
+ $("chats").textContent = "Сначала загрузите беседы.";
+ $("selectedCount").textContent = "Выбрано: 0";
+ $("runCard").classList.add("hidden");
  status("");
-
  await updateAuthUI();
-
  showForm("login");
-
 };
 
-// ===================================
-// SUPABASE EDGE FUNCTION
-// ===================================
-
-async function invoke(body){
-
- const {data,error} = await sb.functions.invoke(
-  "vk-messenger",
-  {body}
- );
-
- if(error) throw error;
-
- if(data?.error){
-  throw new Error(data.error);
- }
-
+// ===== EDGE-ФУНКЦИЯ =====
+async function invoke(body) {
+ const { data, error } = await sb.functions.invoke("vk-messenger", { body });
+ if (error) throw error;
+ if (data?.error) throw new Error(data.error);
  return data;
 }
 
-// ===================================
-// ОТРИСОВКА БЕСЕД
-// ===================================
-
-function renderChats(){
-
- const query = $("search").value.toLowerCase();
- const box = $("chats");
-
+// ===== БЕСЕДЫ =====
+function renderChats() {
+ const q = $("search").value.toLowerCase(), box = $("chats");
  box.innerHTML = "";
-
- const filtered = chats.filter(chat =>
-  chat.title.toLowerCase().includes(query)
- );
-
- if(!filtered.length){
-
-  box.textContent = "Беседы не найдены.";
-  return;
-
- }
-
- filtered.forEach(chat => {
-
+ const list = chats.filter(c => c.title.toLowerCase().includes(q));
+ if (!list.length) { box.textContent = "Беседы не найдены."; return; }
+ list.forEach(chat => {
   const row = document.createElement("label");
-  row.className = "chat";
-
-  const checkbox = document.createElement("input");
-
-  checkbox.type = "checkbox";
-  checkbox.checked = selected.has(chat.peer_id);
-
-  checkbox.onchange = () => {
-
-   if(checkbox.checked){
-
-    if(selected.size >= 5){
-
-     checkbox.checked = false;
-
-     status("Можно выбрать максимум пять бесед.");
-
-     return;
-    }
-
+  row.className = "chat" + (selected.has(chat.peer_id) ? " on" : "");
+  const cb = document.createElement("input");
+  cb.type = "checkbox"; cb.checked = selected.has(chat.peer_id); cb.disabled = !!run?.active;
+  cb.onchange = () => {
+   if (cb.checked) {
+    if (selected.size >= 5) { cb.checked = false; status("Можно выбрать максимум пять бесед."); return; }
     selected.add(chat.peer_id);
-
-   }else{
-
-    selected.delete(chat.peer_id);
-
-   }
-
-   $("selectedCount").textContent =
-    "Выбрано: " + selected.size;
-
+   } else selected.delete(chat.peer_id);
+   row.classList.toggle("on", cb.checked);
+   $("selectedCount").textContent = "Выбрано: " + selected.size;
+   refresh();
   };
-
-  const title = document.createElement("span");
-  title.textContent = chat.title;
-
-  row.append(checkbox,title);
-  box.append(row);
-
+  const t = document.createElement("span"); t.textContent = chat.title;
+  row.append(cb, t); box.append(row);
  });
-
 }
-
 $("search").oninput = renderChats;
 
-// ===================================
-// ЗАГРУЗКА БЕСЕД
-// ===================================
-
 $("load").onclick = async () => {
-
- if(!ready){
-  status("Сначала войдите в аккаунт.");
-  return;
- }
-
+ if (!ready) return status("Сначала войдите в аккаунт.");
  const token = $("vkToken").value.trim();
-
- if(!token){
-  status("Вставьте токен ВК.");
-  return;
- }
-
- $("load").disabled = true;
- status("Загружаю беседы...");
-
- try{
-
-  const data = await invoke({
-
-   action:"list",
-
-   token
-
-  });
-
-  chats = data.chats || [];
-
-  selected.clear();
-
-  renderChats();
-
-  $("selectedCount").textContent =
-   "Выбрано: 0";
-
-  status(
-   "Загружено бесед: " + chats.length
-  );
-
- }catch(error){
-
-  status(
-   "Ошибка загрузки: " + error.message
-  );
-
- }finally{
-
-  $("load").disabled = false;
-
- }
-
+ if (!token) return status("Вставьте токен ВК.");
+ $("load").disabled = true; status("Загружаю беседы...");
+ try {
+  const data = await invoke({ action: "list", token });
+  chats = data.chats || []; selected.clear(); renderChats();
+  $("selectedCount").textContent = "Выбрано: 0";
+  status("Загружено бесед: " + chats.length);
+ } catch (e) { status("Ошибка загрузки: " + e.message); }
+ finally { $("load").disabled = false; refresh(); }
 };
 
-// ===================================
-// ОТПРАВКА
-// ===================================
+// ===== ТАЙМЕР: ВЫБОР ВРЕМЕНИ =====
+const getMinutes = () => Math.floor(Number($("minutes").value));
+const minutesOk = () => getMinutes() >= 1 && getMinutes() <= 720;
+const fmt = s => {
+ s = Math.max(0, Math.ceil(s));
+ const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = n => String(n).padStart(2, "0");
+ return h ? `${h}:${p(m)}:${p(x)}` : `${p(m)}:${p(x)}`;
+};
+function updateEstimate() {
+ const chipOn = [...$("chips").children];
+ chipOn.forEach(b => b.classList.toggle("on", Number(b.dataset.m) === getMinutes()));
+ if (!minutesOk()) { $("estimate").textContent = "Укажите время от 1 до 720 минут."; return; }
+ const total = Math.floor(getMinutes() * 60000 / INTERVAL) + 1;
+ $("estimate").textContent = `Будет около ${total} сообщений: по одному раз в 10 секунд, по кругу по выбранным беседам.`;
+}
+$("chips").onclick = e => { const b = e.target.closest("button"); if (b) { $("minutes").value = b.dataset.m; updateEstimate(); refresh(); } };
+$("minutes").oninput = () => { updateEstimate(); refresh(); };
+
+function refresh() {
+ const active = !!run?.active;
+ $("send").disabled = !(ready && !active && $("vkToken").value.trim() && $("message").value.trim() && selected.size && minutesOk());
+ ["vkToken", "message", "minutes", "load"].forEach(id => $(id).disabled = active);
+ $("chips").querySelectorAll("button").forEach(b => b.disabled = active);
+}
+["vkToken", "message"].forEach(id => $(id).addEventListener("input", refresh));
+
+// ===== ЗАПУСК РАССЫЛКИ =====
+function addLog(text, cls) {
+ const d = document.createElement("div"); d.className = cls; d.textContent = text;
+ const box = $("log"); box.prepend(d);
+ while (box.children.length > 40) box.lastChild.remove();
+}
+const titleOf = id => chats.find(c => c.peer_id === id)?.title || String(id);
+
+async function dbLog(peer, st, err) {          // запись в таблицы send_job_targets
+ if (!run?.jobId) return;
+ try {
+  await sb.from("send_job_targets").insert({ job_id: run.jobId, user_id: run.uid, peer_id: peer, chat_title: titleOf(peer), status: st, error_message: err || null });
+ } catch (e) {}
+}
 
 $("send").onclick = async () => {
+ if (run?.active || !ready) return;
+ const token = $("vkToken").value.trim(), message = $("message").value.trim(), order = [...selected], min = getMinutes();
+ if (!token) return status("Вставьте токен ВК.");
+ if (!message) return status("Введите текст сообщения.");
+ if (!order.length) return status("Выберите хотя бы одну беседу.");
+ if (!minutesOk()) return status("Укажите время от 1 до 720 минут.");
 
- if(busy || !ready) return;
+ const names = order.map(titleOf).join("\n");
+ if (!confirm(`Рассылка на ${min} мин. Раз в 10 секунд одно сообщение, по кругу:\n\n${names}\n\nЗапустить?`)) return;
 
- const token = $("vkToken").value.trim();
- const message = $("message").value.trim();
- const peerIds = [...selected];
+ const now = Date.now();
+ run = { active: true, token, message, order, i: 0, sent: 0, fail: 0, streak: 0, sending: false, start: now, end: now + min * 60000, next: now, jobId: null, uid: null };
 
- if(!token){
-  status("Вставьте токен ВК.");
-  return;
- }
+ try {
+  const { data: u } = await sb.auth.getUser();
+  run.uid = u.user.id;
+  const { data: job } = await sb.from("send_jobs").insert({ user_id: run.uid, message_length: message.length, target_count: order.length }).select("id").single();
+  run.jobId = job?.id || null;
+ } catch (e) {}
 
- if(!message){
-  status("Введите текст сообщения.");
-  return;
- }
+ try { wake = await navigator.wakeLock?.request("screen"); } catch (e) {}
 
- if(!peerIds.length){
-  status("Выберите хотя бы одну беседу.");
-  return;
- }
-
- if(peerIds.length > 5){
-  status("Максимум пять бесед.");
-  return;
- }
-
- if(!$("consent").checked){
-  status("Подтвердите согласие участников.");
-  return;
- }
-
- const names = peerIds.map(id => {
-
-  const chat = chats.find(c =>
-   c.peer_id === id
-  );
-
-  return chat ? chat.title : String(id);
-
- });
-
- const confirmed = confirm(
-
-  "Будет отправлено по одному сообщению в каждую беседу:\n\n" +
-
-  names.join("\n") +
-
-  "\n\nПродолжить?"
-
- );
-
- if(!confirmed) return;
-
- busy = true;
- $("send").disabled = true;
-
- status("Выполняется отправка...");
-
- try{
-
-  const result = await invoke({
-
-   action:"send",
-
-   token,
-
-   message,
-
-   peer_ids:peerIds,
-
-   consent_confirmed:true
-
-  });
-
-  const lines = (result.results || []).map(item => {
-
-   const chat = chats.find(c =>
-    c.peer_id === item.peer_id
-   );
-
-   const name = chat?.title || item.peer_id;
-
-   if(item.status === "sent"){
-    return "✓ " + name + " — отправлено";
-   }
-
-   return "✗ " + name + " — " + item.error;
-
-  });
-
-  status(
-
-   "Результат отправки:\n\n" +
-
-   lines.join("\n")
-
-  );
-
- }catch(error){
-
-  status(
-   "Ошибка отправки: " + error.message
-  );
-
- }finally{
-
-  busy = false;
-  $("send").disabled = false;
-
- }
-
+ $("log").innerHTML = ""; $("nSent").textContent = 0; $("nFail").textContent = 0;
+ $("ringNote").textContent = "осталось"; $("stop").classList.remove("hidden");
+ $("runCard").classList.remove("hidden");
+ $("runCard").scrollIntoView({ behavior: "smooth", block: "center" });
+ status(""); addLog("Рассылка запущена", "info"); refresh();
+ run.timer = setInterval(tick, 250); tick();
 };
 
-// ===================================
-// ВОССТАНОВЛЕНИЕ СЕССИИ
-// ===================================
+function tick() {
+ const r = run; if (!r?.active) return;
+ const now = Date.now(), left = Math.max(0, r.end - now);
+ $("timeLeft").textContent = fmt(left / 1000);
+ $("bar").style.strokeDashoffset = 314.16 * (1 - left / (r.end - r.start));
+ if (left <= 0) { if (!r.sending) finish("Время вышло"); return; }
+ if (now >= r.next && !r.sending) { r.next = now + INTERVAL; sendOne(); }
+ $("nextIn").textContent = Math.max(0, Math.ceil((r.next - now) / 1000)) + " с";
+}
 
-sb.auth.onAuthStateChange(() => {
+async function sendOne() {
+ const r = run, peer = r.order[r.i++ % r.order.length], name = titleOf(peer);
+ r.sending = true; $("cur").textContent = "Отправляю: " + name;
+ let ok = false, err = "";
+ try {
+  const res = await invoke({ action: "send", token: r.token, message: r.message, peer_ids: [peer], consent_confirmed: true });
+  const item = (res.results || [])[0];
+  ok = !item || item.status === "sent";
+  if (!ok) err = item.error || "неизвестная ошибка";
+ } catch (e) { err = e.message; }
+ r.sending = false;
+ if (!r.active) return;
+ if (ok) { r.sent++; r.streak = 0; $("nSent").textContent = r.sent; addLog(name, "ok"); }
+ else { r.fail++; r.streak++; $("nFail").textContent = r.fail; addLog(name + " — " + err, "bad"); }
+ dbLog(peer, ok ? "sent" : "failed", err);
+ if (r.streak >= MAX_FAILS) finish(`Остановлено: ${MAX_FAILS} ошибок подряд`);
+}
 
- setTimeout(() => {
-  updateAuthUI();
- },0);
+function finish(reason) {
+ if (!run?.active) return;
+ clearInterval(run.timer); run.active = false;
+ try { wake?.release(); } catch (e) {} wake = null;
+ $("ringNote").textContent = "готово"; $("nextIn").textContent = "—";
+ $("cur").textContent = reason; $("stop").classList.add("hidden");
+ addLog(`${reason}. Отправлено: ${run.sent}, ошибок: ${run.fail}`, "info");
+ renderChats(); refresh();
+}
+$("stop").onclick = () => finish("Остановлено вручную");
 
-});
-
+// ===== СЕССИЯ =====
+sb.auth.onAuthStateChange(() => setTimeout(updateAuthUI, 0));
+showForm("register");
+updateEstimate();
 updateAuthUI();
-
 </script>
 </body>
 </html>
