@@ -364,7 +364,7 @@ $("logout").onclick = async () => {
 // ===== EDGE-ФУНКЦИЯ =====
 async function invoke(body) {
  const { data, error } = await sb.functions.invoke("vk-messenger", { body });
- if (error) throw error;
+ if (error) { let m = error.message; try { const j = await error.context.json(); if (j?.error) m = j.error; } catch (e) {} throw new Error(m); }
  if (data?.error) throw new Error(data.error);
  return data;
 }
@@ -443,13 +443,6 @@ function addLog(text, cls) {
 }
 const titleOf = id => chats.find(c => c.peer_id === id)?.title || String(id);
 
-async function dbLog(peer, st, err) {          // запись в таблицы send_job_targets
- if (!run?.jobId) return;
- try {
-  await sb.from("send_job_targets").insert({ job_id: run.jobId, user_id: run.uid, peer_id: peer, chat_title: titleOf(peer), status: st, error_message: err || null });
- } catch (e) {}
-}
-
 $("send").onclick = async () => {
  if (run?.active || !ready) return;
  const token = $("vkToken").value.trim(), message = $("message").value.trim(), order = [...selected], min = getMinutes();
@@ -463,13 +456,6 @@ $("send").onclick = async () => {
 
  const now = Date.now();
  run = { active: true, token, message, order, i: 0, sent: 0, fail: 0, streak: 0, sending: false, start: now, end: now + min * 60000, next: now, jobId: null, uid: null };
-
- try {
-  const { data: u } = await sb.auth.getUser();
-  run.uid = u.user.id;
-  const { data: job } = await sb.from("send_jobs").insert({ user_id: run.uid, message_length: message.length, target_count: order.length }).select("id").single();
-  run.jobId = job?.id || null;
- } catch (e) {}
 
  try { wake = await navigator.wakeLock?.request("screen"); } catch (e) {}
 
@@ -505,7 +491,6 @@ async function sendOne() {
  if (!r.active) return;
  if (ok) { r.sent++; r.streak = 0; $("nSent").textContent = r.sent; addLog(name, "ok"); }
  else { r.fail++; r.streak++; $("nFail").textContent = r.fail; addLog(name + " — " + err, "bad"); }
- dbLog(peer, ok ? "sent" : "failed", err);
  if (r.streak >= MAX_FAILS) finish(`Остановлено: ${MAX_FAILS} ошибок подряд`);
 }
 
