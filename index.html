@@ -4,641 +4,382 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090a0d">
-<title>StartUp — Control Panel</title>
+<title>StartUp — Platform</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --bg:#090a0d;
-  --panel:#11141b;
-  --panel2:#191d27;
-  --orange:#ff7417;
-  --orange2:#ff9b43;
-  --text:#f4f5f7;
-  --muted:#858b99;
-  --line:rgba(255,255,255,.08);
-  --shadow:0 22px 60px rgba(0,0,0,.45);
+:root{
+  --bg:#08090d;
+  --panel:#11151e;
+  --panel2:#191f2b;
+  --orange:#ff762b;
+  --orange2:#ff9b50;
+  --text:#f4f5f8;
+  --muted:#9299a9;
+  --border:rgba(255,255,255,.08);
+  --green:#42d99b;
 }
-
-* {box-sizing:border-box}
-
-body {
+*{box-sizing:border-box}
+body{
   margin:0;
   min-height:100vh;
-  color:var(--text);
   background:
-    radial-gradient(ellipse at 80% 0%,rgba(255,116,23,.13),transparent 36%),
-    radial-gradient(ellipse at 0% 80%,rgba(255,116,23,.07),transparent 35%),
+    radial-gradient(ellipse at 85% 0%,#ff762b20,transparent 38%),
+    radial-gradient(ellipse at 0% 90%,#233d641b,transparent 40%),
     var(--bg);
-  font-family:Inter,Arial,sans-serif;
+  color:var(--text);
+  font-family:Arial,sans-serif;
 }
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
 
-button,input,textarea {font:inherit}
-button {cursor:pointer}
-.hidden {display:none!important}
-
-.auth-wrap {
+.auth-wrap{
   min-height:100vh;
-  display:grid;
-  place-items:center;
-  padding:24px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
 }
-
-.auth-card {
-  width:min(440px,100%);
-  padding:38px;
-  background:linear-gradient(145deg,#191c25,#0e1015);
-  border:1px solid rgba(255,255,255,.1);
+.auth-card{
+  width:100%;
+  max-width:430px;
+  padding:34px;
+  border:1px solid var(--border);
   border-radius:24px;
-  box-shadow:0 35px 100px #000,inset 0 1px rgba(255,255,255,.07);
-  position:relative;
-  overflow:hidden;
+  background:linear-gradient(145deg,#1b202b,#0d1017);
+  box-shadow:0 30px 90px #0009,inset 0 1px #ffffff12;
 }
-
-.auth-card:before {
-  content:"";
-  position:absolute;
-  width:230px;
-  height:230px;
-  right:-120px;
-  top:-130px;
-  border-radius:50%;
-  background:rgba(255,116,23,.18);
-  filter:blur(35px);
-  pointer-events:none;
-}
-
-.logo {
-  font-size:29px;
+.logo{
+  font-size:30px;
   font-weight:900;
   letter-spacing:2px;
 }
-
-.logo span {color:var(--orange)}
-
-.eyebrow {
-  color:var(--orange2);
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:3px;
-  text-transform:uppercase;
-}
-
-h1 {font-size:27px;margin:27px 0 8px}
-
-.sub {
+.logo span{color:var(--orange)}
+.subtitle{
   color:var(--muted);
-  font-size:14px;
-  line-height:1.6;
-}
-
-.field {margin-top:19px}
-
-label {
-  display:block;
-  font-size:11px;
-  color:#aeb3be;
-  margin-bottom:9px;
-  letter-spacing:1px;
-  text-transform:uppercase;
-}
-
-input,textarea {
-  width:100%;
-  border:1px solid var(--line);
-  border-radius:12px;
-  background:#090b10;
-  color:white;
-  padding:15px;
-  outline:none;
-  transition:.2s;
-}
-
-input:focus,textarea:focus {
-  border-color:var(--orange);
-  box-shadow:0 0 0 3px rgba(255,116,23,.12);
-}
-
-.btn {
-  border:0;
-  border-radius:12px;
-  padding:14px 18px;
-  font-weight:800;
-  color:#160c05;
-  background:linear-gradient(135deg,#ff9b43,#ff6810);
-  box-shadow:0 8px 24px rgba(255,116,23,.2);
-  transition:transform .2s,filter .2s;
-}
-
-.btn:hover {transform:translateY(-2px);filter:brightness(1.08)}
-.btn:disabled {opacity:.5;cursor:not-allowed;transform:none}
-.btn.full {width:100%;margin-top:22px}
-
-.btn.secondary {
-  color:#eee;
-  background:linear-gradient(145deg,#252a35,#171a22);
-  border:1px solid var(--line);
-  box-shadow:none;
-}
-
-.switch {
-  text-align:center;
-  margin-top:22px;
-  color:var(--muted);
-  font-size:13px;
-}
-
-.switch button {
-  background:none;
-  border:0;
-  color:var(--orange2);
-  font-weight:800;
-}
-
-.notice {
-  font-size:12px;
-  color:var(--muted);
-  margin-top:16px;
+  margin:10px 0 28px;
   line-height:1.5;
 }
-
-#message {
-  margin-top:14px;
-  font-size:13px;
-  color:#ffad75;
-  min-height:18px;
+.tabs{display:flex;gap:8px;margin-bottom:22px}
+.tab{
+  flex:1;
+  padding:12px;
+  border:1px solid var(--border);
+  background:#ffffff06;
+  color:var(--muted);
+  border-radius:10px;
 }
-
-.app {min-height:100vh}
-
-.topbar {
+.tab.active{
+  background:#ff762b1a;
+  color:var(--orange);
+  border-color:#ff762b66;
+}
+.field{margin:15px 0}
+.field label{
+  display:block;
+  color:#b5bac6;
+  font-size:13px;
+  margin-bottom:8px;
+}
+input,textarea{
+  width:100%;
+  padding:14px 15px;
+  border-radius:11px;
+  background:#090c12;
+  border:1px solid var(--border);
+  color:white;
+  outline:none;
+}
+input:focus,textarea:focus{border-color:var(--orange)}
+textarea{resize:vertical;min-height:110px}
+.primary{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:11px;
+  color:#160c07;
+  font-weight:800;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  box-shadow:0 8px 25px #ff762b30;
+}
+.primary:hover{filter:brightness(1.08)}
+.primary:disabled{opacity:.55;cursor:wait}
+.message{
+  font-size:13px;
+  color:#ff9b78;
+  margin-top:14px;
+  min-height:18px;
+  line-height:1.5;
+}
+.app{min-height:100vh}
+.topbar{
   height:76px;
   padding:0 5%;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  border-bottom:1px solid var(--line);
-  background:rgba(9,10,13,.78);
-  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+  background:#090b10dd;
+  backdrop-filter:blur(16px);
   position:sticky;
   top:0;
   z-index:5;
 }
-
-.topbar .logo {font-size:23px}
-
-.userbox {
-  display:flex;
-  align-items:center;
-  gap:14px;
-}
-
-.avatar {
-  width:38px;
-  height:38px;
-  border-radius:12px;
-  background:linear-gradient(145deg,#ff9b43,#a63c08);
-  box-shadow:inset 0 1px 5px #fff5,0 6px 18px #ff741733;
-}
-
-.user-name {font-size:13px;font-weight:700}
-.user-role {font-size:10px;color:var(--muted);margin-top:4px}
-
-.layout {
-  max-width:1300px;
+.topbar .logo{font-size:24px;cursor:pointer}
+.user-mini{color:var(--muted);font-size:13px}
+.layout{
+  max-width:1400px;
   margin:auto;
-  padding:35px 5%;
+  padding:30px 5%;
   display:grid;
   grid-template-columns:230px 1fr;
-  gap:28px;
+  gap:25px;
 }
-
-.sidebar,.card {
-  background:linear-gradient(145deg,rgba(26,29,38,.96),rgba(14,16,22,.96));
-  border:1px solid var(--line);
-  border-radius:19px;
-  box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.035);
-}
-
-.sidebar {
-  padding:17px;
+.sidebar{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:13px;
   height:max-content;
-  position:sticky;
-  top:96px;
 }
-
-.nav-title {
-  color:#626978;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:2px;
-  padding:12px;
-}
-
-.nav {
-  display:flex;
-  align-items:center;
-  gap:12px;
+.nav{
   width:100%;
+  text-align:left;
+  padding:14px;
   border:0;
   background:transparent;
-  color:#aeb3be;
-  padding:13px 12px;
-  border-radius:11px;
-  text-align:left;
-  font-size:13px;
+  color:#aeb4c2;
+  border-radius:10px;
   margin:3px 0;
 }
-
-.nav:before {
-  content:"";
-  width:6px;
-  height:6px;
-  border-radius:2px;
-  background:#555c68;
-  transform:rotate(45deg);
+.nav:hover,.nav.active{
+  background:#ff762b19;
+  color:var(--orange);
 }
-
-.nav.active,.nav:hover {
-  background:linear-gradient(90deg,rgba(255,116,23,.17),transparent);
-  color:white;
-}
-
-.nav.active:before {
-  background:var(--orange);
-  box-shadow:0 0 12px var(--orange);
-}
-
-.content {min-width:0}
-.page-title {font-size:28px;margin:0 0 8px}
-.page-desc {color:var(--muted);font-size:13px;margin:0 0 25px}
-
-.hero {
-  min-height:205px;
-  padding:29px;
-  border-radius:20px;
-  background:
-    linear-gradient(110deg,rgba(255,116,23,.2),transparent 65%),
-    linear-gradient(145deg,#24232a,#11131a);
-  border:1px solid rgba(255,116,23,.2);
-  box-shadow:var(--shadow);
-  position:relative;
-  overflow:hidden;
-}
-
-.hero:after {
-  content:"";
-  position:absolute;
-  width:260px;
-  height:260px;
-  border:1px solid #ff8a3540;
-  border-radius:50%;
-  right:-60px;
-  top:-85px;
-  box-shadow:0 0 0 22px #ff8a3508,0 0 0 48px #ff8a3505;
-  pointer-events:none;
-}
-
-.hero h2 {font-size:25px;margin:12px 0}
-.hero p {color:#b0b2bb;font-size:13px;max-width:480px;line-height:1.6}
-
-.stats {
+.content{min-width:0}
+.page-title{font-size:29px;font-weight:800;margin:3px 0 8px}
+.page-sub{color:var(--muted);margin-bottom:25px}
+.grid{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:15px;
-  margin:18px 0;
+  margin-bottom:20px;
 }
-
-.stat {padding:20px}
-.stat small {color:var(--muted);font-size:11px}
-.stat strong {display:block;font-size:26px;margin-top:12px}
-
-.card {padding:22px;margin-top:17px}
-.card h3 {font-size:15px;margin:0 0 8px}
-.card p {font-size:13px;color:var(--muted);line-height:1.6}
-
-.status {
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  font-size:11px;
-  color:#f5b27d;
-  padding:8px 11px;
-  background:#ff741715;
-  border:1px solid #ff741733;
-  border-radius:30px;
+.card{
+  background:linear-gradient(145deg,#171c27,#10131b);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:21px;
+  box-shadow:0 15px 40px #0002;
 }
-
-.status:before {
-  content:"";
-  width:6px;
-  height:6px;
-  background:var(--orange);
-  border-radius:50%;
-  box-shadow:0 0 9px var(--orange);
+.stat-label{font-size:13px;color:var(--muted)}
+.stat-value{font-size:27px;font-weight:800;margin-top:12px;overflow-wrap:anywhere}
+.accent{color:var(--orange)}
+.section-title{font-size:18px;font-weight:700;margin-bottom:16px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.status{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  background:#42d99b18;
+  color:var(--green);
+  font-size:12px;
 }
-
-.row-between {
+.list-item{
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:12px;
 }
-
-.small-btn {padding:10px 13px;font-size:12px}
-
-.empty {
-  text-align:center;
-  padding:30px 12px;
-  color:var(--muted);
-  border:1px dashed #343945;
-  border-radius:13px;
+.list-item:last-child{border:0}
+.small-btn{
+  border:1px solid var(--border);
+  background:#ffffff08;
+  color:#ddd;
+  padding:9px 13px;
+  border-radius:9px;
+}
+.small-btn:hover{border-color:var(--orange);color:var(--orange)}
+.danger{color:#ff7777}
+.notice{
+  border:1px solid #ff762b44;
+  background:#ff762b0c;
+  color:#e7b69c;
+  padding:14px;
+  border-radius:12px;
   font-size:13px;
+  line-height:1.6;
+  margin-top:16px;
 }
-
-.log-item {
-  display:flex;
-  justify-content:space-between;
-  gap:15px;
-  padding:13px 0;
-  border-bottom:1px solid var(--line);
-  font-size:12px;
-  color:#c5c8d0;
-}
-
-.log-item:last-child {border:0}
-.muted {color:var(--muted)}
-
-@media(max-width:760px) {
-  .layout {
-    grid-template-columns:1fr;
-    padding:20px 4%;
-    gap:16px;
-  }
-  .sidebar {
-    position:static;
-    display:flex;
-    overflow:auto;
-    padding:8px;
-  }
-  .nav-title {display:none}
-  .nav {white-space:nowrap;width:auto}
-  .stats {grid-template-columns:1fr}
-  .auth-card {padding:27px}
-  .topbar {padding:0 4%}
-  .userbox {gap:8px}
-  .avatar {display:none}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+@media(max-width:800px){
+  .layout{grid-template-columns:1fr;padding:18px 4%}
+  .sidebar{display:flex;overflow:auto;gap:5px}
+  .nav{white-space:nowrap;width:auto;margin:0}
+  .grid{grid-template-columns:1fr}
+  .topbar{padding:0 4%}
+  .auth-card{padding:25px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- РЕГИСТРАЦИЯ И ВХОД -->
-<section id="auth" class="auth-wrap">
+<section class="auth-wrap" id="authScreen">
   <div class="auth-card">
-    <div class="eyebrow">Personal workspace</div>
     <div class="logo">START<span>UP</span></div>
+    <div class="subtitle">Твоя персональная рабочая платформа</div>
 
-    <h1 id="authTitle">Создать аккаунт</h1>
-    <p class="sub" id="authSubtitle">
-      Зарегистрируйся, чтобы открыть свою панель управления.
-    </p>
+    <div class="tabs">
+      <button class="tab active" id="loginTab" type="button"
+        onclick="setMode('login')">Вход</button>
+      <button class="tab" id="registerTab" type="button"
+        onclick="setMode('register')">Регистрация</button>
+    </div>
 
     <form id="authForm">
       <div class="field">
         <label for="nickname">Никнейм</label>
-        <input
-          id="nickname"
-          autocomplete="username"
-          minlength="3"
-          maxlength="20"
-          placeholder="Например, player_01"
-          required
-        >
+        <input id="nickname" autocomplete="username"
+          maxlength="20" placeholder="Например, Destro" required>
       </div>
 
       <div class="field">
         <label for="password">Пароль</label>
-        <input
-          id="password"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          placeholder="Минимум 8 символов"
-          required
-        >
+        <input id="password" type="password"
+          autocomplete="current-password"
+          placeholder="Минимум 8 символов" required>
       </div>
 
-      <button class="btn full" id="authSubmit" type="submit">
-        Зарегистрироваться
+      <button class="primary" id="authButton" type="submit">
+        Войти в аккаунт
       </button>
+      <div class="message" id="authMessage"></div>
     </form>
 
-    <div id="message" role="status"></div>
-
-    <div class="switch">
-      <span id="switchText">Уже есть аккаунт?</span>
-      <button id="switchMode" type="button">Войти</button>
-    </div>
-
-    <div class="notice">
-      Используй надёжный уникальный пароль. Не передавай его другим людям.
+    <div class="muted">
+      Регистрация открыта для всех пользователей.
     </div>
   </div>
 </section>
 
-<!-- ПРИЛОЖЕНИЕ -->
-<section id="app" class="app hidden">
-
+<section class="app hidden" id="appScreen">
   <header class="topbar">
-    <div class="logo">START<span>UP</span></div>
-
-    <div class="userbox">
-      <div class="avatar"></div>
-
-      <div>
-        <div class="user-name" id="topNickname">Пользователь</div>
-        <div class="user-role" id="topRole">Личный кабинет</div>
-      </div>
-
-      <button class="btn secondary small-btn" id="logout">
-        Выйти
-      </button>
+    <div class="logo" onclick="showPage('home')">
+      START<span>UP</span>
+    </div>
+    <div class="user-mini">
+      Аккаунт: <b id="topNickname">—</b>
     </div>
   </header>
 
   <div class="layout">
-
     <aside class="sidebar">
-      <div class="nav-title">WORKSPACE</div>
-
-      <button class="nav active" data-page="overview">Обзор</button>
-      <button class="nav" data-page="vk">Подключение VK</button>
-      <button class="nav" data-page="chats">Мои беседы</button>
-      <button class="nav" data-page="tasks">Задания</button>
-      <button class="nav" data-page="profile">Профиль</button>
+      <button class="nav active" data-page="home"
+        onclick="showPage('home')">Обзор</button>
+      <button class="nav" data-page="tasks"
+        onclick="showPage('tasks')">Задачи</button>
+      <button class="nav" data-page="vk"
+        onclick="showPage('vk')">Подключение VK</button>
+      <button class="nav" data-page="profile"
+        onclick="showPage('profile')">Мой профиль</button>
+      <button class="nav danger" onclick="logout()">Выйти</button>
     </aside>
 
     <main class="content">
 
-      <!-- ОБЗОР -->
-      <div id="overviewPage">
+      <div id="homePage">
+        <div class="page-title">Панель управления</div>
+        <div class="page-sub">Добро пожаловать в StartUp.</div>
 
-        <h1 class="page-title">Панель управления</h1>
-        <p class="page-desc">Твоё рабочее пространство StartUp.</p>
-
-        <section class="hero">
-          <div class="eyebrow">Control center</div>
-
-          <h2>Добро пожаловать в StartUp</h2>
-
-          <p>
-            Управляй подключениями, беседами и заданиями из одного места.
-            Данные твоего аккаунта доступны только тебе.
-          </p>
-
-          <span class="status">Аккаунт активен</span>
-        </section>
-
-        <div class="stats">
-
-          <div class="card stat">
-            <small>Подключение VK</small>
-            <strong id="vkStat">Нет</strong>
+        <div class="grid">
+          <div class="card">
+            <div class="stat-label">Твой аккаунт</div>
+            <div class="stat-value accent" id="homeNickname">—</div>
           </div>
-
-          <div class="card stat">
-            <small>Мои беседы</small>
-            <strong id="chatStat">0</strong>
+          <div class="card">
+            <div class="stat-label">Твоя роль</div>
+            <div class="stat-value" id="homeRole">Пользователь</div>
           </div>
-
-          <div class="card stat">
-            <small>Мои задания</small>
-            <strong id="jobStat">0</strong>
+          <div class="card">
+            <div class="stat-label">Черновики задач</div>
+            <div class="stat-value" id="taskCount">0</div>
           </div>
-
         </div>
 
-        <section class="card">
-          <h3>Последние события</h3>
-          <div id="logs">
-            <div class="empty">Пока событий нет.</div>
+        <div class="card">
+          <div class="section-title">Последние действия</div>
+          <div id="activityList" class="empty">
+            Добро пожаловать!
           </div>
-        </section>
-
+        </div>
       </div>
 
-      <!-- VK -->
-      <div id="vkPage" class="hidden">
-
-        <h1 class="page-title">Подключение VK</h1>
-        <p class="page-desc">
-          Управление авторизацией твоего аккаунта VK.
-        </p>
-
-        <section class="card">
-
-          <div class="row-between">
-            <h3>Личный аккаунт VK</h3>
-            <span class="status" id="vkStatus">Не подключён</span>
-          </div>
-
-          <p>
-            Для подключения необходимо настроить VK-приложение,
-            официальный OAuth redirect и серверную обработку токена.
-            Токен нельзя хранить в открытом HTML.
-          </p>
-
-          <button class="btn" disabled>
-            VK OAuth — требуется настройка приложения
-          </button>
-
-        </section>
-
-      </div>
-
-      <!-- БЕСЕДЫ -->
-      <div id="chatsPage" class="hidden">
-
-        <h1 class="page-title">Мои беседы</h1>
-        <p class="page-desc">
-          Список бесед, принадлежащих твоему аккаунту.
-        </p>
-
-        <section class="card">
-          <div class="empty">
-            Беседы появятся здесь после настройки VK OAuth
-            и получения разрешённого доступа к списку диалогов.
-          </div>
-        </section>
-
-      </div>
-
-      <!-- ЗАДАНИЯ -->
       <div id="tasksPage" class="hidden">
+        <div class="page-title">Мои задачи</div>
+        <div class="page-sub">Создавай и храни свои черновики.</div>
 
-        <h1 class="page-title">Задания</h1>
-        <p class="page-desc">
-          Черновики и задания, требующие подтверждения.
-        </p>
-
-        <section class="card">
-
-          <h3>Новое задание</h3>
-
-          <p>
-            Создавай черновики сообщений. Перед отправкой потребуется
-            выбрать беседу с согласием участников и подтвердить отправку.
-          </p>
-
+        <div class="card">
+          <div class="section-title">Новая задача</div>
           <div class="field">
-            <label for="draftMessage">Текст сообщения</label>
-            <textarea
-              id="draftMessage"
-              rows="4"
-              placeholder="Напиши текст сообщения..."
-            ></textarea>
+            <label for="taskText">Текст задачи или сообщения</label>
+            <textarea id="taskText" maxlength="5000"
+              placeholder="Напиши текст..."></textarea>
           </div>
+          <button class="primary" id="saveTaskButton"
+            onclick="saveDraft()">Сохранить черновик</button>
+          <div class="message" id="taskMessage"></div>
+        </div>
 
-          <button class="btn" id="saveDraft">
-            Сохранить черновик
-          </button>
-
-          <div id="draftNotice" class="notice"></div>
-
-        </section>
-
-        <section class="card">
-          <h3>Мои задания</h3>
-          <div id="jobsList">
-            <div class="empty">Заданий пока нет.</div>
-          </div>
-        </section>
-
+        <div class="card" style="margin-top:18px">
+          <div class="section-title">Сохранённые черновики</div>
+          <div id="draftList" class="empty">Загрузка...</div>
+        </div>
       </div>
 
-      <!-- ПРОФИЛЬ -->
+      <div id="vkPage" class="hidden">
+        <div class="page-title">Подключение VK</div>
+        <div class="page-sub">Интеграция с ВКонтакте.</div>
+        <div class="card">
+          <div class="section-title">VK API</div>
+          <p class="muted">
+            Подключение VK пока не настроено. Для реальной интеграции
+            потребуется отдельная настройка OAuth, разрешений VK
+            и серверной функции.
+          </p>
+          <div class="notice">
+            Не вводи пароль от VK на сторонних страницах и не передавай
+            личный токен другим людям. Загрузка бесед и отправка сообщений
+            пока не активированы.
+          </div>
+        </div>
+      </div>
+
       <div id="profilePage" class="hidden">
-
-        <h1 class="page-title">Профиль</h1>
-        <p class="page-desc">
-          Информация о твоём аккаунте.
-        </p>
-
-        <section class="card">
-
-          <div class="eyebrow">Account details</div>
-
-          <h2 id="profileNickname">—</h2>
-
-          <p id="profileRole">Обычный пользователь</p>
-
-          <p class="muted" id="profileId"></p>
-
-        </section>
-
+        <div class="page-title">Мой профиль</div>
+        <div class="page-sub">Информация о твоём аккаунте.</div>
+        <div class="card">
+          <div class="section-title">Данные пользователя</div>
+          <div class="list-item">
+            <span class="muted">Никнейм</span>
+            <b id="profileNickname">—</b>
+          </div>
+          <div class="list-item">
+            <span class="muted">Роль</span>
+            <b id="profileRole">Пользователь</b>
+          </div>
+          <div class="list-item">
+            <span class="muted">Статус</span>
+            <span class="status">Аккаунт активен</span>
+          </div>
+          <div class="list-item">
+            <span class="muted">ID аккаунта</span>
+            <span class="muted" id="profileId">—</span>
+          </div>
+        </div>
       </div>
 
     </main>
@@ -646,551 +387,426 @@ input:focus,textarea:focus {
 </section>
 
 <script>
-/* =========================================
-   SUPABASE CONFIGURATION
-========================================= */
-
 const SUPABASE_URL =
   "https://jsxxouglavpngkjwxvyq.supabase.co";
 
 const SUPABASE_ANON_KEY =
-  "ВСТАВЬ_СЮДА_СВОЙ_PUBLIC_ANON_ИЛИ_PUBLISHABLE_KEY";
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzeHhvdWdsYXZwbmdrand4dnlxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NTgxMDYsImV4cCI6MjExMzUzNDEwNn0.BkeUlb0PO3J4LrYIc5SyWSE-mBZxkufP60uNdFPJDlo";
 
-const db = window.supabase.createClient(
+const db = supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_ANON_KEY
+  SUPABASE_ANON_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
 );
 
-/* =========================================
-   APPLICATION STATE
-========================================= */
-
-let mode = "register";
+let authMode = "login";
 let currentUser = null;
 let currentProfile = null;
 
 const $ = id => document.getElementById(id);
 
-function showMessage(text, error = true) {
-  $("message").textContent = text;
-  $("message").style.color =
-    error ? "#ffad75" : "#8fe0a2";
-}
+function setMode(mode) {
+  authMode = mode;
 
-/* =========================================
-   AUTH MODE
-========================================= */
+  $("loginTab").classList.toggle("active", mode === "login");
+  $("registerTab").classList.toggle("active", mode === "register");
 
-function setMode(next) {
-  mode = next;
-
-  $("authTitle").textContent =
-    mode === "register"
-      ? "Создать аккаунт"
-      : "С возвращением";
-
-  $("authSubtitle").textContent =
-    mode === "register"
-      ? "Зарегистрируйся, чтобы открыть свою панель управления."
-      : "Войди в свой личный кабинет StartUp.";
-
-  $("authSubmit").textContent =
-    mode === "register"
-      ? "Зарегистрироваться"
-      : "Войти";
-
-  $("switchText").textContent =
-    mode === "register"
-      ? "Уже есть аккаунт?"
-      : "Впервые здесь?";
-
-  $("switchMode").textContent =
-    mode === "register"
-      ? "Войти"
-      : "Создать аккаунт";
+  $("authButton").textContent =
+    mode === "login" ? "Войти в аккаунт" : "Создать аккаунт";
 
   $("password").autocomplete =
-    mode === "register"
-      ? "new-password"
-      : "current-password";
+    mode === "login" ? "current-password" : "new-password";
 
-  showMessage("");
+  $("authMessage").textContent = "";
 }
 
-$("switchMode").addEventListener("click", () => {
-  setMode(mode === "register" ? "login" : "register");
-});
+function cleanNickname(value) {
+  return value.trim().toLowerCase();
+}
 
-/* =========================================
-   REGISTER AND LOGIN
-========================================= */
+function validNickname(value) {
+  return /^[a-z0-9_]{3,20}$/.test(value);
+}
+
+function internalEmail(nickname) {
+  return nickname + "@accounts.startup.invalid";
+}
+
+function showError(element, message) {
+  element.textContent = message;
+}
 
 $("authForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const nickname =
-    $("nickname").value.trim().toLowerCase();
-
+  const nickname = cleanNickname($("nickname").value);
   const password = $("password").value;
+  const message = $("authMessage");
+  const button = $("authButton");
 
-  if (!/^[a-z0-9_]{3,20}$/.test(nickname)) {
-    return showMessage(
-      "Никнейм: 3–20 символов, латинские буквы, цифры и _"
-    );
+  message.textContent = "";
+
+  if (!validNickname(nickname)) {
+    showError(message,
+      "Никнейм: 3–20 символов, латинские буквы, цифры и _");
+    return;
   }
 
-  if (password.length < 8) {
-    return showMessage(
-      "Пароль должен содержать минимум 8 символов"
-    );
+  if (password.length < 8 || password.length > 72) {
+    showError(message, "Пароль должен содержать от 8 до 72 символов.");
+    return;
   }
 
-  $("authSubmit").disabled = true;
-
-  showMessage(
-    mode === "register"
-      ? "Создаём аккаунт..."
-      : "Выполняем вход...",
-    false
-  );
+  button.disabled = true;
+  button.textContent = "Подождите...";
 
   try {
-
-    const internalEmail =
-      `${nickname}@accounts.startup.invalid`;
-
-    if (mode === "register") {
-
-      const { data, error } =
-        await db.functions.invoke("register", {
-          body: { nickname, password }
-        });
-
-      if (error) {
-        throw new Error(
-          data?.error ||
-          error.message ||
-          "Ошибка регистрации"
-        );
-      }
-
-      if (data?.error) {
-        throw new Error(data.error);
-      }
-    }
-
-    const { data, error } =
-      await db.auth.signInWithPassword({
-        email: internalEmail,
-        password
+    if (authMode === "register") {
+      const { data, error } = await db.functions.invoke("register", {
+        body: {
+          nickname: nickname,
+          password: password
+        }
       });
 
-    if (error) throw error;
+      if (error) {
+        let detail = error.message || "Ошибка регистрации";
+        try {
+          const response = await error.context.json();
+          if (response.error) detail = response.error;
+        } catch (_) {}
+        throw new Error(detail);
+      }
 
-    currentUser = data.user;
+      if (data && data.error) {
+        throw new Error(data.error);
+      }
 
-    await loadDashboard();
+      const { data: loginData, error: loginError } =
+        await db.auth.signInWithPassword({
+          email: internalEmail(nickname),
+          password: password
+        });
+
+      if (loginError) throw loginError;
+
+      currentUser = loginData.user;
+
+    } else {
+      const { data, error } = await db.auth.signInWithPassword({
+        email: internalEmail(nickname),
+        password: password
+      });
+
+      if (error) throw error;
+
+      currentUser = data.user;
+    }
+
+    await openApp();
 
   } catch (error) {
-
-    showMessage(
-      error.message || "Не удалось выполнить операцию"
-    );
-
+    console.error("Auth error:", error);
+    showError(message, translateError(error.message));
   } finally {
-
-    $("authSubmit").disabled = false;
-
+    button.disabled = false;
+    button.textContent =
+      authMode === "login" ? "Войти в аккаунт" : "Создать аккаунт";
   }
 });
 
-/* =========================================
-   LOAD PROFILE
-========================================= */
+function translateError(error) {
+  const text = String(error || "");
 
-async function loadDashboard() {
-
-  if (!currentUser) return;
-
-  const { data: profile, error } = await db
-    .from("profiles")
-    .select("id,nickname,role,created_at")
-    .eq("id", currentUser.id)
-    .single();
-
-  if (error) throw error;
-
-  currentProfile = profile;
-
-  $("auth").classList.add("hidden");
-  $("app").classList.remove("hidden");
-
-  $("topNickname").textContent =
-    profile.nickname;
-
-  $("topRole").textContent =
-    profile.role === "admin"
-      ? "Администратор"
-      : "Личный кабинет";
-
-  $("profileNickname").textContent =
-    profile.nickname;
-
-  $("profileRole").textContent =
-    profile.role === "admin"
-      ? "Администратор"
-      : "Пользователь";
-
-  $("profileId").textContent =
-    "ID: " + profile.id;
-
-  await refreshData();
-
-  await logEvent("Вход в аккаунт");
-}
-
-/* =========================================
-   LOAD DASHBOARD DATA
-========================================= */
-
-async function refreshData() {
-
-  if (!currentUser) return;
-
-  const [chats, jobs, vk] = await Promise.all([
-
-    db
-      .from("conversations")
-      .select("id", {
-        count: "exact",
-        head: true
-      }),
-
-    db
-      .from("message_jobs")
-      .select("id,status,created_at,message", {
-        count: "exact"
-      })
-      .order("created_at", {
-        ascending: false
-      })
-      .limit(20),
-
-    db
-      .from("vk_connections")
-      .select("connected")
-      .maybeSingle()
-
-  ]);
-
-  if (chats.error) throw chats.error;
-  if (jobs.error) throw jobs.error;
-  if (vk.error) throw vk.error;
-
-  $("chatStat").textContent =
-    chats.count ?? 0;
-
-  $("jobStat").textContent =
-    jobs.count ?? 0;
-
-  $("vkStat").textContent =
-    vk.data?.connected ? "Да" : "Нет";
-
-  $("vkStatus").textContent =
-    vk.data?.connected
-      ? "Подключён"
-      : "Не подключён";
-
-  renderJobs(jobs.data || []);
-
-  await renderLogs();
-}
-
-/* =========================================
-   RENDER JOBS
-========================================= */
-
-function renderJobs(jobs) {
-
-  const list = $("jobsList");
-
-  if (!jobs.length) {
-
-    list.innerHTML =
-      '<div class="empty">Заданий пока нет.</div>';
-
-    return;
+  if (text.toLowerCase().includes("invalid login credentials")) {
+    return "Неверный никнейм или пароль.";
   }
 
-  list.replaceChildren(
-    ...jobs.map(job => {
+  if (text.toLowerCase().includes("failed to fetch")) {
+    return "Не удалось подключиться к Supabase. Проверь интернет и настройки проекта.";
+  }
 
-      const item = document.createElement("div");
-      item.className = "log-item";
+  if (text.toLowerCase().includes("already")) {
+    return "Этот никнейм уже занят.";
+  }
 
-      const title = document.createElement("span");
-      title.textContent =
-        (job.message || "Сообщение").slice(0, 90);
+  if (text.toLowerCase().includes("function")) {
+    return "Не удалось вызвать регистрацию. Проверь Edge Function register.";
+  }
 
-      const status = document.createElement("span");
-      status.className = "muted";
-      status.textContent = job.status;
-
-      item.append(title, status);
-
-      return item;
-    })
-  );
+  return text || "Произошла неизвестная ошибка.";
 }
 
-/* =========================================
-   ACTIVITY LOG
-========================================= */
-
-async function logEvent(event) {
-
+async function openApp() {
   if (!currentUser) return;
 
-  const { error } = await db
-    .from("activity_logs")
-    .insert({
-      user_id: currentUser.id,
-      event
-    });
+  $("authScreen").classList.add("hidden");
+  $("appScreen").classList.remove("hidden");
+
+  await loadProfile();
+  await loadDrafts();
+  await loadActivity();
+
+  showPage("home");
+}
+
+async function loadProfile() {
+  const { data, error } = await db
+    .from("profiles")
+    .select("id,nickname,role")
+    .eq("id", currentUser.id)
+    .maybeSingle();
 
   if (error) {
-    console.error("Log error:", error);
+    console.error("Profile error:", error);
   }
+
+  currentProfile = data || {
+    id: currentUser.id,
+    nickname:
+      currentUser.user_metadata?.nickname || "Пользователь",
+    role: "user"
+  };
+
+  const nickname = currentProfile.nickname || "Пользователь";
+  const role = currentProfile.role || "user";
+
+  $("topNickname").textContent = nickname;
+  $("homeNickname").textContent = nickname;
+  $("profileNickname").textContent = nickname;
+  $("homeRole").textContent =
+    role === "admin" ? "Администратор" : "Пользователь";
+  $("profileRole").textContent =
+    role === "admin" ? "Администратор" : "Пользователь";
+  $("profileId").textContent = currentUser.id;
 }
 
-async function renderLogs() {
+async function loadDrafts() {
+  const list = $("draftList");
+  list.textContent = "Загрузка...";
 
   const { data, error } = await db
-    .from("activity_logs")
-    .select("event,created_at")
-    .order("created_at", {
-      ascending: false
-    })
-    .limit(8);
+    .from("message_jobs")
+    .select("id,message,status,created_at")
+    .eq("user_id", currentUser.id)
+    .eq("status", "draft")
+    .order("created_at", { ascending: false });
 
-  if (error) throw error;
-
-  const logBox = $("logs");
-
-  if (!data?.length) {
-
-    logBox.innerHTML =
-      '<div class="empty">Пока событий нет.</div>';
-
+  if (error) {
+    console.error("Draft loading error:", error);
+    list.textContent =
+      "Не удалось загрузить черновики. Проверь таблицу и RLS.";
     return;
   }
 
-  logBox.replaceChildren(
-    ...data.map(log => {
+  const drafts = data || [];
+  $("taskCount").textContent = drafts.length;
 
-      const item = document.createElement("div");
-      item.className = "log-item";
+  if (!drafts.length) {
+    list.innerHTML = '<div class="empty">Черновиков пока нет.</div>';
+    return;
+  }
 
-      const event = document.createElement("span");
-      event.textContent = log.event;
+  list.innerHTML = "";
 
-      const date = document.createElement("span");
-      date.className = "muted";
-      date.textContent =
-        new Date(log.created_at).toLocaleString("ru-RU");
+  drafts.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "list-item";
 
-      item.append(event, date);
+    const info = document.createElement("div");
+    info.style.minWidth = "0";
 
-      return item;
-    })
-  );
+    const title = document.createElement("div");
+    title.textContent =
+      (item.message || "").slice(0, 100) || "Без текста";
+
+    const date = document.createElement("div");
+    date.className = "muted";
+    date.textContent = item.created_at
+      ? new Date(item.created_at).toLocaleString("ru-RU")
+      : "";
+
+    info.append(title, date);
+
+    const remove = document.createElement("button");
+    remove.className = "small-btn danger";
+    remove.textContent = "Удалить";
+    remove.onclick = () => deleteDraft(item.id);
+
+    row.append(info, remove);
+    list.append(row);
+  });
 }
 
-/* =========================================
-   SAVE MESSAGE DRAFT
-========================================= */
+async function saveDraft() {
+  const message = $("taskText").value.trim();
+  const status = $("taskMessage");
+  const button = $("saveTaskButton");
 
-$("saveDraft").addEventListener("click", async () => {
-
-  const message =
-    $("draftMessage").value.trim();
+  status.textContent = "";
 
   if (!message) {
-
-    $("draftNotice").textContent =
-      "Сначала введи текст сообщения.";
-
+    status.textContent = "Сначала напиши текст задачи.";
     return;
   }
 
-  if (!currentUser) return;
-
-  const button = $("saveDraft");
   button.disabled = true;
-
-  $("draftNotice").textContent =
-    "Сохраняем черновик...";
+  button.textContent = "Сохранение...";
 
   try {
-
     const { error } = await db
       .from("message_jobs")
       .insert({
         user_id: currentUser.id,
-        message,
-        status: "draft",
-        conversation_id: null
+        conversation_id: null,
+        message: message,
+        status: "draft"
       });
 
     if (error) throw error;
 
-    $("draftMessage").value = "";
+    $("taskText").value = "";
+    status.style.color = "#42d99b";
+    status.textContent = "Черновик успешно сохранён.";
 
-    $("draftNotice").textContent =
-      "Черновик успешно сохранён.";
-
-    await logEvent("Сохранён черновик сообщения");
-
-    await refreshData();
+    await loadDrafts();
+    await loadActivity();
 
   } catch (error) {
-
-    $("draftNotice").textContent =
-      "Ошибка: " + error.message;
-
+    console.error("Save draft error:", error);
+    status.style.color = "#ff9b78";
+    status.textContent =
+      "Ошибка сохранения: " + error.message;
   } finally {
-
     button.disabled = false;
+    button.textContent = "Сохранить черновик";
+  }
+}
 
+async function deleteDraft(id) {
+  if (!confirm("Удалить этот черновик?")) return;
+
+  const { error } = await db
+    .from("message_jobs")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    alert("Не удалось удалить черновик: " + error.message);
+    return;
   }
 
-});
+  await loadDrafts();
+  await loadActivity();
+}
 
-/* =========================================
-   NAVIGATION
-========================================= */
+async function loadActivity() {
+  const list = $("activityList");
 
-const pages = [
-  "overview",
-  "vk",
-  "chats",
-  "tasks",
-  "profile"
-];
+  const { data, error } = await db
+    .from("activity_logs")
+    .select("event,details,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(5);
 
-document.querySelectorAll(".nav").forEach(button => {
+  if (error) {
+    console.warn("Activity logs unavailable:", error.message);
+    list.textContent = "История действий пока недоступна.";
+    return;
+  }
 
-  button.addEventListener("click", async () => {
+  if (!data || !data.length) {
+    list.textContent = "Пока нет действий.";
+    return;
+  }
 
-    document.querySelectorAll(".nav")
-      .forEach(nav => nav.classList.remove("active"));
+  list.innerHTML = "";
 
-    button.classList.add("active");
+  data.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "list-item";
 
-    pages.forEach(page => {
+    const info = document.createElement("span");
+    info.textContent = item.event || "Действие";
 
-      $(page + "Page").classList.toggle(
-        "hidden",
-        page !== button.dataset.page
-      );
+    const date = document.createElement("span");
+    date.className = "muted";
+    date.textContent = item.created_at
+      ? new Date(item.created_at).toLocaleString("ru-RU")
+      : "";
 
-    });
+    row.append(info, date);
+    list.append(row);
+  });
+}
 
-    if (
-      button.dataset.page === "overview" ||
-      button.dataset.page === "tasks"
-    ) {
+function showPage(page) {
+  const pages = ["home", "tasks", "vk", "profile"];
 
-      try {
-        await refreshData();
-      } catch (error) {
-        console.error(error);
-      }
-
-    }
-
+  pages.forEach(name => {
+    $(name + "Page").classList.toggle("hidden", name !== page);
   });
 
-});
+  document.querySelectorAll(".nav[data-page]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    );
+  });
 
-/* =========================================
-   LOGOUT
-========================================= */
+  if (page === "tasks") loadDrafts();
+}
 
-$("logout").addEventListener("click", async () => {
-
+async function logout() {
   const { error } = await db.auth.signOut();
 
   if (error) {
-    showMessage(error.message);
+    alert("Ошибка выхода: " + error.message);
     return;
   }
 
   currentUser = null;
   currentProfile = null;
 
-  $("app").classList.add("hidden");
-  $("auth").classList.remove("hidden");
-
+  $("appScreen").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
   $("password").value = "";
-
+  $("authMessage").textContent = "";
   setMode("login");
+}
 
-});
-
-/* =========================================
-   SESSION RESTORE
-========================================= */
-
-db.auth.onAuthStateChange((_event, session) => {
-
-  if (session?.user && !currentUser) {
-
-    currentUser = session.user;
-
-    loadDashboard().catch(error => {
-      console.error("Dashboard error:", error);
-      showMessage("Не удалось загрузить профиль.");
-    });
-
-  }
-
-});
-
-/* =========================================
-   INITIALIZATION
-========================================= */
-
-(async function init() {
-
+async function init() {
   try {
-
-    const { data, error } =
-      await db.auth.getSession();
+    const { data, error } = await db.auth.getSession();
 
     if (error) throw error;
 
     if (data.session?.user) {
-
       currentUser = data.session.user;
-
-      await loadDashboard();
-
+      await openApp();
     }
-
   } catch (error) {
-
-    console.error("Startup error:", error);
-
-    showMessage(
-      "Ошибка подключения. Проверь настройки Supabase."
-    );
-
+    console.error("Session error:", error);
   }
+}
 
-})();
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    $("appScreen").classList.add("hidden");
+    $("authScreen").classList.remove("hidden");
+  }
+});
 
+init();
 </script>
-
 </body>
 </html>
