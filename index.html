@@ -3,550 +3,1194 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10172b">
-<title>VK Messenger Control</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090a0d">
+<title>StartUp — Control Panel</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --bg:#0b1020;
-  --panel:#151e33;
-  --panel2:#1c2942;
-  --line:#2b3a56;
-  --text:#f2f5ff;
-  --muted:#91a1bd;
-  --blue:#648cff;
-  --green:#35c995;
-  --red:#ff727c;
+  --bg:#090a0d;
+  --panel:#11141b;
+  --panel2:#191d27;
+  --orange:#ff7417;
+  --orange2:#ff9b43;
+  --text:#f4f5f7;
+  --muted:#858b99;
+  --line:rgba(255,255,255,.08);
+  --shadow:0 22px 60px rgba(0,0,0,.45);
 }
+
 * {box-sizing:border-box}
+
 body {
   margin:0;
-  background:radial-gradient(ellipse at top,#1b2b4a,var(--bg) 65%);
-  color:var(--text);
-  font-family:Inter,system-ui,-apple-system,sans-serif;
   min-height:100vh;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 80% 0%,rgba(255,116,23,.13),transparent 36%),
+    radial-gradient(ellipse at 0% 80%,rgba(255,116,23,.07),transparent 35%),
+    var(--bg);
+  font-family:Inter,Arial,sans-serif;
 }
+
 button,input,textarea {font:inherit}
 button {cursor:pointer}
-.container {max-width:1100px;margin:auto;padding:22px 16px 50px}
-header {
-  display:flex;align-items:center;justify-content:space-between;
-  gap:15px;margin-bottom:25px
-}
-.logo {display:flex;align-items:center;gap:12px}
-.logo-icon {
-  width:45px;height:45px;border-radius:14px;
-  background:linear-gradient(135deg,#5889ff,#845dff);
-  display:grid;place-items:center;font-size:23px;
-  box-shadow:0 8px 25px #527aff44
-}
-h1 {font-size:20px;margin:0}
-.subtitle {font-size:12px;color:var(--muted);margin-top:4px}
-.status {
-  padding:7px 11px;border:1px solid var(--line);
-  border-radius:30px;font-size:12px;color:var(--muted)
-}
-.grid {
-  display:grid;grid-template-columns:1.35fr .85fr;gap:16px
-}
-.card {
-  background:linear-gradient(145deg,#17233b,#121b2e);
-  border:1px solid var(--line);border-radius:18px;
-  padding:19px;margin-bottom:16px;
-  box-shadow:0 12px 35px #0002
-}
-.card h2 {font-size:16px;margin:0 0 15px}
-.muted {color:var(--muted);font-size:13px;line-height:1.55}
-label {display:block;font-size:13px;color:#c5d1e6;margin:13px 0 7px}
-input,textarea {
-  width:100%;padding:13px 14px;border-radius:11px;
-  background:#0d1729;border:1px solid var(--line);
-  color:var(--text);outline:none
-}
-input:focus,textarea:focus {border-color:var(--blue)}
-textarea {min-height:120px;resize:vertical}
-button {
-  border:0;border-radius:11px;padding:12px 15px;
-  font-weight:650;font-size:13px
-}
-.primary {
-  background:linear-gradient(135deg,#5689ff,#7468ff);
-  color:white
-}
-.secondary {background:#263854;color:#e5edff}
-.danger {background:#48252f;color:#ffcbd0}
-.full {width:100%;margin-top:12px}
-.row {display:flex;align-items:center;justify-content:space-between;gap:10px}
-.badge {
-  padding:5px 9px;border-radius:20px;
-  background:#203d39;color:#70e1b5;font-size:11px
-}
-.stats {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat {background:#1d2b45;border-radius:13px;padding:13px}
-.stat strong {font-size:24px;display:block;margin-bottom:3px}
-.stat span {font-size:11px;color:var(--muted)}
-.chat {
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;padding:12px;border:1px solid var(--line);
-  background:#101a2d;border-radius:12px;margin-top:8px
-}
-.chat-name {font-size:13px;font-weight:600}
-.chat-id {font-size:11px;color:var(--muted);margin-top:3px}
-.chat button {padding:7px 10px}
-.list {max-height:300px;overflow:auto}
-.notice {
-  padding:12px;border:1px solid #66552c;
-  background:#2b2519;color:#f1dba9;
-  border-radius:12px;font-size:12px;line-height:1.5;
-  margin-bottom:16px
-}
-.log {
-  background:#0b1526;border-radius:11px;padding:12px;
-  color:#b6c8e5;font-size:12px;line-height:1.7;
-  min-height:65px;white-space:pre-wrap
-}
 .hidden {display:none!important}
-.auth {max-width:430px;margin:65px auto}
-footer {text-align:center;color:var(--muted);font-size:11px;padding:20px}
-@media(max-width:720px) {
-  .grid {grid-template-columns:1fr}
-  .container {padding:17px 12px 35px}
-  .card {padding:16px}
-  .stats {gap:7px}
-  .stat {padding:10px}
-  .stat strong {font-size:21px}
+
+.auth-wrap {
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:24px;
+}
+
+.auth-card {
+  width:min(440px,100%);
+  padding:38px;
+  background:linear-gradient(145deg,#191c25,#0e1015);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:24px;
+  box-shadow:0 35px 100px #000,inset 0 1px rgba(255,255,255,.07);
+  position:relative;
+  overflow:hidden;
+}
+
+.auth-card:before {
+  content:"";
+  position:absolute;
+  width:230px;
+  height:230px;
+  right:-120px;
+  top:-130px;
+  border-radius:50%;
+  background:rgba(255,116,23,.18);
+  filter:blur(35px);
+  pointer-events:none;
+}
+
+.logo {
+  font-size:29px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+
+.logo span {color:var(--orange)}
+
+.eyebrow {
+  color:var(--orange2);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+
+h1 {font-size:27px;margin:27px 0 8px}
+
+.sub {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+}
+
+.field {margin-top:19px}
+
+label {
+  display:block;
+  font-size:11px;
+  color:#aeb3be;
+  margin-bottom:9px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+input,textarea {
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#090b10;
+  color:white;
+  padding:15px;
+  outline:none;
+  transition:.2s;
+}
+
+input:focus,textarea:focus {
+  border-color:var(--orange);
+  box-shadow:0 0 0 3px rgba(255,116,23,.12);
+}
+
+.btn {
+  border:0;
+  border-radius:12px;
+  padding:14px 18px;
+  font-weight:800;
+  color:#160c05;
+  background:linear-gradient(135deg,#ff9b43,#ff6810);
+  box-shadow:0 8px 24px rgba(255,116,23,.2);
+  transition:transform .2s,filter .2s;
+}
+
+.btn:hover {transform:translateY(-2px);filter:brightness(1.08)}
+.btn:disabled {opacity:.5;cursor:not-allowed;transform:none}
+.btn.full {width:100%;margin-top:22px}
+
+.btn.secondary {
+  color:#eee;
+  background:linear-gradient(145deg,#252a35,#171a22);
+  border:1px solid var(--line);
+  box-shadow:none;
+}
+
+.switch {
+  text-align:center;
+  margin-top:22px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.switch button {
+  background:none;
+  border:0;
+  color:var(--orange2);
+  font-weight:800;
+}
+
+.notice {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:16px;
+  line-height:1.5;
+}
+
+#message {
+  margin-top:14px;
+  font-size:13px;
+  color:#ffad75;
+  min-height:18px;
+}
+
+.app {min-height:100vh}
+
+.topbar {
+  height:76px;
+  padding:0 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--line);
+  background:rgba(9,10,13,.78);
+  backdrop-filter:blur(18px);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+
+.topbar .logo {font-size:23px}
+
+.userbox {
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.avatar {
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  background:linear-gradient(145deg,#ff9b43,#a63c08);
+  box-shadow:inset 0 1px 5px #fff5,0 6px 18px #ff741733;
+}
+
+.user-name {font-size:13px;font-weight:700}
+.user-role {font-size:10px;color:var(--muted);margin-top:4px}
+
+.layout {
+  max-width:1300px;
+  margin:auto;
+  padding:35px 5%;
+  display:grid;
+  grid-template-columns:230px 1fr;
+  gap:28px;
+}
+
+.sidebar,.card {
+  background:linear-gradient(145deg,rgba(26,29,38,.96),rgba(14,16,22,.96));
+  border:1px solid var(--line);
+  border-radius:19px;
+  box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.035);
+}
+
+.sidebar {
+  padding:17px;
+  height:max-content;
+  position:sticky;
+  top:96px;
+}
+
+.nav-title {
+  color:#626978;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+  padding:12px;
+}
+
+.nav {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#aeb3be;
+  padding:13px 12px;
+  border-radius:11px;
+  text-align:left;
+  font-size:13px;
+  margin:3px 0;
+}
+
+.nav:before {
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:2px;
+  background:#555c68;
+  transform:rotate(45deg);
+}
+
+.nav.active,.nav:hover {
+  background:linear-gradient(90deg,rgba(255,116,23,.17),transparent);
+  color:white;
+}
+
+.nav.active:before {
+  background:var(--orange);
+  box-shadow:0 0 12px var(--orange);
+}
+
+.content {min-width:0}
+.page-title {font-size:28px;margin:0 0 8px}
+.page-desc {color:var(--muted);font-size:13px;margin:0 0 25px}
+
+.hero {
+  min-height:205px;
+  padding:29px;
+  border-radius:20px;
+  background:
+    linear-gradient(110deg,rgba(255,116,23,.2),transparent 65%),
+    linear-gradient(145deg,#24232a,#11131a);
+  border:1px solid rgba(255,116,23,.2);
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+
+.hero:after {
+  content:"";
+  position:absolute;
+  width:260px;
+  height:260px;
+  border:1px solid #ff8a3540;
+  border-radius:50%;
+  right:-60px;
+  top:-85px;
+  box-shadow:0 0 0 22px #ff8a3508,0 0 0 48px #ff8a3505;
+  pointer-events:none;
+}
+
+.hero h2 {font-size:25px;margin:12px 0}
+.hero p {color:#b0b2bb;font-size:13px;max-width:480px;line-height:1.6}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin:18px 0;
+}
+
+.stat {padding:20px}
+.stat small {color:var(--muted);font-size:11px}
+.stat strong {display:block;font-size:26px;margin-top:12px}
+
+.card {padding:22px;margin-top:17px}
+.card h3 {font-size:15px;margin:0 0 8px}
+.card p {font-size:13px;color:var(--muted);line-height:1.6}
+
+.status {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  color:#f5b27d;
+  padding:8px 11px;
+  background:#ff741715;
+  border:1px solid #ff741733;
+  border-radius:30px;
+}
+
+.status:before {
+  content:"";
+  width:6px;
+  height:6px;
+  background:var(--orange);
+  border-radius:50%;
+  box-shadow:0 0 9px var(--orange);
+}
+
+.row-between {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.small-btn {padding:10px 13px;font-size:12px}
+
+.empty {
+  text-align:center;
+  padding:30px 12px;
+  color:var(--muted);
+  border:1px dashed #343945;
+  border-radius:13px;
+  font-size:13px;
+}
+
+.log-item {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:13px 0;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+  color:#c5c8d0;
+}
+
+.log-item:last-child {border:0}
+.muted {color:var(--muted)}
+
+@media(max-width:760px) {
+  .layout {
+    grid-template-columns:1fr;
+    padding:20px 4%;
+    gap:16px;
+  }
+  .sidebar {
+    position:static;
+    display:flex;
+    overflow:auto;
+    padding:8px;
+  }
+  .nav-title {display:none}
+  .nav {white-space:nowrap;width:auto}
+  .stats {grid-template-columns:1fr}
+  .auth-card {padding:27px}
+  .topbar {padding:0 4%}
+  .userbox {gap:8px}
+  .avatar {display:none}
 }
 </style>
 </head>
 
 <body>
-<div class="container">
 
-<header>
-  <div class="logo">
-    <div class="logo-icon">✉</div>
-    <div>
-      <h1>VK Messenger Control</h1>
-      <div class="subtitle">Панель управления сообщениями</div>
+<!-- РЕГИСТРАЦИЯ И ВХОД -->
+<section id="auth" class="auth-wrap">
+  <div class="auth-card">
+    <div class="eyebrow">Personal workspace</div>
+    <div class="logo">START<span>UP</span></div>
+
+    <h1 id="authTitle">Создать аккаунт</h1>
+    <p class="sub" id="authSubtitle">
+      Зарегистрируйся, чтобы открыть свою панель управления.
+    </p>
+
+    <form id="authForm">
+      <div class="field">
+        <label for="nickname">Никнейм</label>
+        <input
+          id="nickname"
+          autocomplete="username"
+          minlength="3"
+          maxlength="20"
+          placeholder="Например, player_01"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="password">Пароль</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="new-password"
+          minlength="8"
+          placeholder="Минимум 8 символов"
+          required
+        >
+      </div>
+
+      <button class="btn full" id="authSubmit" type="submit">
+        Зарегистрироваться
+      </button>
+    </form>
+
+    <div id="message" role="status"></div>
+
+    <div class="switch">
+      <span id="switchText">Уже есть аккаунт?</span>
+      <button id="switchMode" type="button">Войти</button>
+    </div>
+
+    <div class="notice">
+      Используй надёжный уникальный пароль. Не передавай его другим людям.
     </div>
   </div>
-  <span class="status" id="connection">Проверка...</span>
-</header>
-
-<!-- АВТОРИЗАЦИЯ -->
-
-<section class="card auth hidden" id="auth">
-  <h2>Вход в панель</h2>
-  <p class="muted">Войди или создай аккаунт для сохранения своих данных.</p>
-
-  <label>Email</label>
-  <input id="email" type="email" placeholder="name@example.com">
-
-  <label>Пароль</label>
-  <input id="password" type="password" placeholder="Минимум 6 символов">
-
-  <button class="primary full" id="login">Войти</button>
-  <button class="secondary full" id="register">Создать аккаунт</button>
-  <div class="muted" id="authMessage"></div>
 </section>
 
-<!-- ПАНЕЛЬ -->
+<!-- ПРИЛОЖЕНИЕ -->
+<section id="app" class="app hidden">
 
-<div id="dashboard" class="hidden">
+  <header class="topbar">
+    <div class="logo">START<span>UP</span></div>
 
-<div class="notice">
-  Панель хранит черновики, список бесед и историю действий.
-  Реальная отправка через VK пока не подключена.
-  Добавляй только беседы, в которых участники согласны получать объявления.
-</div>
+    <div class="userbox">
+      <div class="avatar"></div>
 
-<div class="stats">
-  <div class="stat">
-    <strong id="chatCount">0</strong>
-    <span>Сохранено бесед</span>
+      <div>
+        <div class="user-name" id="topNickname">Пользователь</div>
+        <div class="user-role" id="topRole">Личный кабинет</div>
+      </div>
+
+      <button class="btn secondary small-btn" id="logout">
+        Выйти
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="nav-title">WORKSPACE</div>
+
+      <button class="nav active" data-page="overview">Обзор</button>
+      <button class="nav" data-page="vk">Подключение VK</button>
+      <button class="nav" data-page="chats">Мои беседы</button>
+      <button class="nav" data-page="tasks">Задания</button>
+      <button class="nav" data-page="profile">Профиль</button>
+    </aside>
+
+    <main class="content">
+
+      <!-- ОБЗОР -->
+      <div id="overviewPage">
+
+        <h1 class="page-title">Панель управления</h1>
+        <p class="page-desc">Твоё рабочее пространство StartUp.</p>
+
+        <section class="hero">
+          <div class="eyebrow">Control center</div>
+
+          <h2>Добро пожаловать в StartUp</h2>
+
+          <p>
+            Управляй подключениями, беседами и заданиями из одного места.
+            Данные твоего аккаунта доступны только тебе.
+          </p>
+
+          <span class="status">Аккаунт активен</span>
+        </section>
+
+        <div class="stats">
+
+          <div class="card stat">
+            <small>Подключение VK</small>
+            <strong id="vkStat">Нет</strong>
+          </div>
+
+          <div class="card stat">
+            <small>Мои беседы</small>
+            <strong id="chatStat">0</strong>
+          </div>
+
+          <div class="card stat">
+            <small>Мои задания</small>
+            <strong id="jobStat">0</strong>
+          </div>
+
+        </div>
+
+        <section class="card">
+          <h3>Последние события</h3>
+          <div id="logs">
+            <div class="empty">Пока событий нет.</div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- VK -->
+      <div id="vkPage" class="hidden">
+
+        <h1 class="page-title">Подключение VK</h1>
+        <p class="page-desc">
+          Управление авторизацией твоего аккаунта VK.
+        </p>
+
+        <section class="card">
+
+          <div class="row-between">
+            <h3>Личный аккаунт VK</h3>
+            <span class="status" id="vkStatus">Не подключён</span>
+          </div>
+
+          <p>
+            Для подключения необходимо настроить VK-приложение,
+            официальный OAuth redirect и серверную обработку токена.
+            Токен нельзя хранить в открытом HTML.
+          </p>
+
+          <button class="btn" disabled>
+            VK OAuth — требуется настройка приложения
+          </button>
+
+        </section>
+
+      </div>
+
+      <!-- БЕСЕДЫ -->
+      <div id="chatsPage" class="hidden">
+
+        <h1 class="page-title">Мои беседы</h1>
+        <p class="page-desc">
+          Список бесед, принадлежащих твоему аккаунту.
+        </p>
+
+        <section class="card">
+          <div class="empty">
+            Беседы появятся здесь после настройки VK OAuth
+            и получения разрешённого доступа к списку диалогов.
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ЗАДАНИЯ -->
+      <div id="tasksPage" class="hidden">
+
+        <h1 class="page-title">Задания</h1>
+        <p class="page-desc">
+          Черновики и задания, требующие подтверждения.
+        </p>
+
+        <section class="card">
+
+          <h3>Новое задание</h3>
+
+          <p>
+            Создавай черновики сообщений. Перед отправкой потребуется
+            выбрать беседу с согласием участников и подтвердить отправку.
+          </p>
+
+          <div class="field">
+            <label for="draftMessage">Текст сообщения</label>
+            <textarea
+              id="draftMessage"
+              rows="4"
+              placeholder="Напиши текст сообщения..."
+            ></textarea>
+          </div>
+
+          <button class="btn" id="saveDraft">
+            Сохранить черновик
+          </button>
+
+          <div id="draftNotice" class="notice"></div>
+
+        </section>
+
+        <section class="card">
+          <h3>Мои задания</h3>
+          <div id="jobsList">
+            <div class="empty">Заданий пока нет.</div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ПРОФИЛЬ -->
+      <div id="profilePage" class="hidden">
+
+        <h1 class="page-title">Профиль</h1>
+        <p class="page-desc">
+          Информация о твоём аккаунте.
+        </p>
+
+        <section class="card">
+
+          <div class="eyebrow">Account details</div>
+
+          <h2 id="profileNickname">—</h2>
+
+          <p id="profileRole">Обычный пользователь</p>
+
+          <p class="muted" id="profileId"></p>
+
+        </section>
+
+      </div>
+
+    </main>
   </div>
-  <div class="stat">
-    <strong id="campaignCount">0</strong>
-    <span>Черновиков</span>
-  </div>
-  <div class="stat">
-    <strong id="logCount">0</strong>
-    <span>Записей журнала</span>
-  </div>
-</div>
-
-<div class="grid" style="margin-top:16px">
-
-<div>
-
-<section class="card">
-  <div class="row">
-    <h2>Мои беседы</h2>
-    <span class="badge">Supabase</span>
-  </div>
-
-  <label>Название беседы</label>
-  <input id="chatName" placeholder="Например: Команда">
-
-  <label>VK Peer ID</label>
-  <input id="peerId" type="number" placeholder="Например: 2000000001">
-
-  <label style="display:flex;gap:9px;align-items:center">
-    <input id="consent" type="checkbox" style="width:18px">
-    <span>Подтверждаю согласие участников на объявления</span>
-  </label>
-
-  <button class="primary full" id="addChat">+ Добавить беседу</button>
-
-  <div class="list" id="chatList"></div>
 </section>
-
-<section class="card">
-  <h2>Создать объявление</h2>
-
-  <label>Название черновика</label>
-  <input id="campaignName" placeholder="Например: Новости проекта">
-
-  <label>Текст сообщения</label>
-  <textarea id="message" maxlength="4000"
-    placeholder="Напиши текст объявления..."></textarea>
-
-  <div class="row muted">
-    <span>Предпросмотр текста</span>
-    <span id="charCount">0 / 4000</span>
-  </div>
-
-  <div id="preview" class="muted"
-    style="background:#0d1729;padding:12px;border-radius:11px;margin-top:10px">
-    Здесь появится текст.
-  </div>
-
-  <button class="primary full" id="saveCampaign">Сохранить черновик</button>
-</section>
-
-</div>
-
-<div>
-
-<section class="card">
-  <h2>Параметры</h2>
-
-  <label>Интервал (секунды)</label>
-  <input id="interval" type="number" min="10" value="10">
-
-  <p class="muted">
-    Настройка сохраняется как предпочтение.
-    Она не запускает автоматическую рассылку.
-  </p>
-
-  <label>Режим</label>
-  <input value="Предпросмотр и ручное подтверждение" disabled>
-
-  <button class="secondary full" id="saveSettings">Сохранить настройки</button>
-</section>
-
-<section class="card">
-  <h2>Мои черновики</h2>
-  <div id="campaignList" class="list muted">Пока нет черновиков.</div>
-</section>
-
-<section class="card">
-  <div class="row">
-    <h2>Журнал действий</h2>
-    <button class="secondary" id="refresh">Обновить</button>
-  </div>
-  <div class="log" id="logs">Панель готова.</div>
-</section>
-
-<section class="card">
-  <h2>Аккаунт</h2>
-  <div class="muted" id="userEmail"></div>
-  <button class="danger full" id="logout">Выйти из аккаунта</button>
-</section>
-
-</div>
-</div>
-
-<footer>
-  VK Messenger Control · Supabase · VK API не подключён
-</footer>
-</div>
 
 <script>
-const SUPABASE_URL = "https://jsxxouglavpngkjwxvyq.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzeHhvdWdsYXZwbmdrand4dnlxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NTgxMDYsImV4cCI6MjExMzUzNDEwNn0.BkeUlb0PO3J4LrYIc5SyWSE-mBZxkufP60uNdFPJDlo";
+/* =========================================
+   SUPABASE CONFIGURATION
+========================================= */
+
+const SUPABASE_URL =
+  "https://jsxxouglavpngkjwxvyq.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "ВСТАВЬ_СЮДА_СВОЙ_PUBLIC_ANON_ИЛИ_PUBLISHABLE_KEY";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
 
+/* =========================================
+   APPLICATION STATE
+========================================= */
+
+let mode = "register";
+let currentUser = null;
+let currentProfile = null;
+
 const $ = id => document.getElementById(id);
 
-function log(message) {
-  const time = new Date().toLocaleTimeString();
-  $("logs").textContent = time + " — " + message + "\n" + $("logs").textContent;
+function showMessage(text, error = true) {
+  $("message").textContent = text;
+  $("message").style.color =
+    error ? "#ffad75" : "#8fe0a2";
 }
 
-function showAuth() {
-  $("auth").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-  $("connection").textContent = "Не авторизован";
+/* =========================================
+   AUTH MODE
+========================================= */
+
+function setMode(next) {
+  mode = next;
+
+  $("authTitle").textContent =
+    mode === "register"
+      ? "Создать аккаунт"
+      : "С возвращением";
+
+  $("authSubtitle").textContent =
+    mode === "register"
+      ? "Зарегистрируйся, чтобы открыть свою панель управления."
+      : "Войди в свой личный кабинет StartUp.";
+
+  $("authSubmit").textContent =
+    mode === "register"
+      ? "Зарегистрироваться"
+      : "Войти";
+
+  $("switchText").textContent =
+    mode === "register"
+      ? "Уже есть аккаунт?"
+      : "Впервые здесь?";
+
+  $("switchMode").textContent =
+    mode === "register"
+      ? "Войти"
+      : "Создать аккаунт";
+
+  $("password").autocomplete =
+    mode === "register"
+      ? "new-password"
+      : "current-password";
+
+  showMessage("");
 }
 
-function showDashboard(user) {
-  $("auth").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-  $("connection").textContent = "Supabase подключён";
-  $("userEmail").textContent = user.email || "";
-  loadData();
-}
-
-async function checkSession() {
-  const {data,error} = await db.auth.getSession();
-  if(error) {
-    log(error.message);
-    showAuth();
-    return;
-  }
-  if(data.session) showDashboard(data.session.user);
-  else showAuth();
-}
-
-$("login").onclick = async () => {
-  const {data,error} = await db.auth.signInWithPassword({
-    email:$("email").value.trim(),
-    password:$("password").value
-  });
-  if(error) $("authMessage").textContent = error.message;
-  else showDashboard(data.user);
-};
-
-$("register").onclick = async () => {
-  const {data,error} = await db.auth.signUp({
-    email:$("email").value.trim(),
-    password:$("password").value
-  });
-  if(error) $("authMessage").textContent = error.message;
-  else $("authMessage").textContent =
-    "Проверь почту для подтверждения регистрации, если подтверждение включено.";
-};
-
-$("logout").onclick = async () => {
-  await db.auth.signOut();
-  showAuth();
-};
-
-db.auth.onAuthStateChange((_event,session) => {
-  if(session) showDashboard(session.user);
-  else showAuth();
+$("switchMode").addEventListener("click", () => {
+  setMode(mode === "register" ? "login" : "register");
 });
 
-async function loadData() {
-  await Promise.all([loadChats(),loadCampaigns(),loadLogs(),loadSettings()]);
+/* =========================================
+   REGISTER AND LOGIN
+========================================= */
+
+$("authForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const nickname =
+    $("nickname").value.trim().toLowerCase();
+
+  const password = $("password").value;
+
+  if (!/^[a-z0-9_]{3,20}$/.test(nickname)) {
+    return showMessage(
+      "Никнейм: 3–20 символов, латинские буквы, цифры и _"
+    );
+  }
+
+  if (password.length < 8) {
+    return showMessage(
+      "Пароль должен содержать минимум 8 символов"
+    );
+  }
+
+  $("authSubmit").disabled = true;
+
+  showMessage(
+    mode === "register"
+      ? "Создаём аккаунт..."
+      : "Выполняем вход...",
+    false
+  );
+
+  try {
+
+    const internalEmail =
+      `${nickname}@accounts.startup.invalid`;
+
+    if (mode === "register") {
+
+      const { data, error } =
+        await db.functions.invoke("register", {
+          body: { nickname, password }
+        });
+
+      if (error) {
+        throw new Error(
+          data?.error ||
+          error.message ||
+          "Ошибка регистрации"
+        );
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+    }
+
+    const { data, error } =
+      await db.auth.signInWithPassword({
+        email: internalEmail,
+        password
+      });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+
+    await loadDashboard();
+
+  } catch (error) {
+
+    showMessage(
+      error.message || "Не удалось выполнить операцию"
+    );
+
+  } finally {
+
+    $("authSubmit").disabled = false;
+
+  }
+});
+
+/* =========================================
+   LOAD PROFILE
+========================================= */
+
+async function loadDashboard() {
+
+  if (!currentUser) return;
+
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("id,nickname,role,created_at")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (error) throw error;
+
+  currentProfile = profile;
+
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  $("topNickname").textContent =
+    profile.nickname;
+
+  $("topRole").textContent =
+    profile.role === "admin"
+      ? "Администратор"
+      : "Личный кабинет";
+
+  $("profileNickname").textContent =
+    profile.nickname;
+
+  $("profileRole").textContent =
+    profile.role === "admin"
+      ? "Администратор"
+      : "Пользователь";
+
+  $("profileId").textContent =
+    "ID: " + profile.id;
+
+  await refreshData();
+
+  await logEvent("Вход в аккаунт");
 }
 
-async function loadChats() {
-  const {data,error} = await db.from("vk_conversations")
-    .select("*").order("created_at",{ascending:false});
+/* =========================================
+   LOAD DASHBOARD DATA
+========================================= */
 
-  if(error) return log("Ошибка загрузки бесед: "+error.message);
+async function refreshData() {
 
-  $("chatCount").textContent = data.length;
-  $("chatList").innerHTML = "";
+  if (!currentUser) return;
 
-  data.forEach(chat => {
-    const item = document.createElement("div");
-    item.className = "chat";
+  const [chats, jobs, vk] = await Promise.all([
 
-    const info = document.createElement("div");
-    const name = document.createElement("div");
-    name.className = "chat-name";
-    name.textContent = chat.name;
+    db
+      .from("conversations")
+      .select("id", {
+        count: "exact",
+        head: true
+      }),
 
-    const id = document.createElement("div");
-    id.className = "chat-id";
-    id.textContent = "Peer ID: "+chat.peer_id+
-      (chat.consent_confirmed ? " · согласие подтверждено" : " · согласие не подтверждено");
+    db
+      .from("message_jobs")
+      .select("id,status,created_at,message", {
+        count: "exact"
+      })
+      .order("created_at", {
+        ascending: false
+      })
+      .limit(20),
 
-    info.append(name,id);
+    db
+      .from("vk_connections")
+      .select("connected")
+      .maybeSingle()
 
-    const remove = document.createElement("button");
-    remove.className = "danger";
-    remove.textContent = "Удалить";
-    remove.onclick = () => deleteChat(chat.id);
+  ]);
 
-    item.append(info,remove);
-    $("chatList").append(item);
-  });
+  if (chats.error) throw chats.error;
+  if (jobs.error) throw jobs.error;
+  if (vk.error) throw vk.error;
+
+  $("chatStat").textContent =
+    chats.count ?? 0;
+
+  $("jobStat").textContent =
+    jobs.count ?? 0;
+
+  $("vkStat").textContent =
+    vk.data?.connected ? "Да" : "Нет";
+
+  $("vkStatus").textContent =
+    vk.data?.connected
+      ? "Подключён"
+      : "Не подключён";
+
+  renderJobs(jobs.data || []);
+
+  await renderLogs();
 }
 
-async function addChat() {
-  const name = $("chatName").value.trim();
-  const peer = Number($("peerId").value);
-  const consent = $("consent").checked;
+/* =========================================
+   RENDER JOBS
+========================================= */
 
-  if(!name || !Number.isSafeInteger(peer) || peer <= 0) {
-    alert("Укажи название и корректный Peer ID.");
+function renderJobs(jobs) {
+
+  const list = $("jobsList");
+
+  if (!jobs.length) {
+
+    list.innerHTML =
+      '<div class="empty">Заданий пока нет.</div>';
+
     return;
   }
 
-  if(!consent) {
-    alert("Подтверди, что участники согласны получать объявления.");
+  list.replaceChildren(
+    ...jobs.map(job => {
+
+      const item = document.createElement("div");
+      item.className = "log-item";
+
+      const title = document.createElement("span");
+      title.textContent =
+        (job.message || "Сообщение").slice(0, 90);
+
+      const status = document.createElement("span");
+      status.className = "muted";
+      status.textContent = job.status;
+
+      item.append(title, status);
+
+      return item;
+    })
+  );
+}
+
+/* =========================================
+   ACTIVITY LOG
+========================================= */
+
+async function logEvent(event) {
+
+  if (!currentUser) return;
+
+  const { error } = await db
+    .from("activity_logs")
+    .insert({
+      user_id: currentUser.id,
+      event
+    });
+
+  if (error) {
+    console.error("Log error:", error);
+  }
+}
+
+async function renderLogs() {
+
+  const { data, error } = await db
+    .from("activity_logs")
+    .select("event,created_at")
+    .order("created_at", {
+      ascending: false
+    })
+    .limit(8);
+
+  if (error) throw error;
+
+  const logBox = $("logs");
+
+  if (!data?.length) {
+
+    logBox.innerHTML =
+      '<div class="empty">Пока событий нет.</div>';
+
     return;
   }
 
-  const {error} = await db.from("vk_conversations").insert({
-    name:name,
-    peer_id:peer,
-    consent_confirmed:true
-  });
+  logBox.replaceChildren(
+    ...data.map(log => {
 
-  if(error) return alert(error.message);
+      const item = document.createElement("div");
+      item.className = "log-item";
 
-  $("chatName").value = "";
-  $("peerId").value = "";
-  $("consent").checked = false;
-  log("Добавлена беседа: "+name);
-  loadChats();
+      const event = document.createElement("span");
+      event.textContent = log.event;
+
+      const date = document.createElement("span");
+      date.className = "muted";
+      date.textContent =
+        new Date(log.created_at).toLocaleString("ru-RU");
+
+      item.append(event, date);
+
+      return item;
+    })
+  );
 }
 
-async function deleteChat(id) {
-  if(!confirm("Удалить эту беседу из панели?")) return;
+/* =========================================
+   SAVE MESSAGE DRAFT
+========================================= */
 
-  const {error} = await db.from("vk_conversations")
-    .delete().eq("id",id);
+$("saveDraft").addEventListener("click", async () => {
 
-  if(error) return alert(error.message);
+  const message =
+    $("draftMessage").value.trim();
 
-  log("Беседа удалена.");
-  loadChats();
-}
+  if (!message) {
 
-$("addChat").onclick = addChat;
+    $("draftNotice").textContent =
+      "Сначала введи текст сообщения.";
 
-$("message").oninput = () => {
-  const value = $("message").value;
-  $("charCount").textContent = value.length+" / 4000";
-  $("preview").textContent = value.trim() || "Здесь появится текст.";
-};
-
-async function loadCampaigns() {
-  const {data,error} = await db.from("vk_campaigns")
-    .select("*").order("created_at",{ascending:false});
-
-  if(error) return log("Ошибка загрузки черновиков: "+error.message);
-
-  $("campaignCount").textContent = data.length;
-  $("campaignList").innerHTML = "";
-
-  data.forEach(c => {
-    const box = document.createElement("div");
-    box.className = "chat";
-    const content = document.createElement("div");
-    const title = document.createElement("div");
-    title.className = "chat-name";
-    title.textContent = c.title;
-    const desc = document.createElement("div");
-    desc.className = "chat-id";
-    desc.textContent = c.message.slice(0,100);
-    content.append(title,desc);
-
-    const del = document.createElement("button");
-    del.className = "danger";
-    del.textContent = "Удалить";
-    del.onclick = () => deleteCampaign(c.id);
-
-    box.append(content,del);
-    $("campaignList").append(box);
-  });
-}
-
-$("saveCampaign").onclick = async () => {
-  const title = $("campaignName").value.trim();
-  const message = $("message").value.trim();
-
-  if(!title || !message) {
-    alert("Заполни название и текст.");
     return;
   }
 
-  const {error} = await db.from("vk_campaigns").insert({
-    title,message,status:"draft"
+  if (!currentUser) return;
+
+  const button = $("saveDraft");
+  button.disabled = true;
+
+  $("draftNotice").textContent =
+    "Сохраняем черновик...";
+
+  try {
+
+    const { error } = await db
+      .from("message_jobs")
+      .insert({
+        user_id: currentUser.id,
+        message,
+        status: "draft",
+        conversation_id: null
+      });
+
+    if (error) throw error;
+
+    $("draftMessage").value = "";
+
+    $("draftNotice").textContent =
+      "Черновик успешно сохранён.";
+
+    await logEvent("Сохранён черновик сообщения");
+
+    await refreshData();
+
+  } catch (error) {
+
+    $("draftNotice").textContent =
+      "Ошибка: " + error.message;
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+
+});
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+const pages = [
+  "overview",
+  "vk",
+  "chats",
+  "tasks",
+  "profile"
+];
+
+document.querySelectorAll(".nav").forEach(button => {
+
+  button.addEventListener("click", async () => {
+
+    document.querySelectorAll(".nav")
+      .forEach(nav => nav.classList.remove("active"));
+
+    button.classList.add("active");
+
+    pages.forEach(page => {
+
+      $(page + "Page").classList.toggle(
+        "hidden",
+        page !== button.dataset.page
+      );
+
+    });
+
+    if (
+      button.dataset.page === "overview" ||
+      button.dataset.page === "tasks"
+    ) {
+
+      try {
+        await refreshData();
+      } catch (error) {
+        console.error(error);
+      }
+
+    }
+
   });
 
-  if(error) return alert(error.message);
+});
 
-  $("campaignName").value = "";
-  $("message").value = "";
-  $("message").dispatchEvent(new Event("input"));
-  log("Черновик сохранён.");
-  loadCampaigns();
-};
+/* =========================================
+   LOGOUT
+========================================= */
 
-async function deleteCampaign(id) {
-  if(!confirm("Удалить черновик?")) return;
+$("logout").addEventListener("click", async () => {
 
-  const {error} = await db.from("vk_campaigns")
-    .delete().eq("id",id);
+  const { error } = await db.auth.signOut();
 
-  if(error) return alert(error.message);
-
-  log("Черновик удалён.");
-  loadCampaigns();
-}
-
-async function loadLogs() {
-  const {data,error} = await db.from("panel_logs")
-    .select("*").order("created_at",{ascending:false}).limit(30);
-
-  if(error) return log("Ошибка журнала: "+error.message);
-
-  $("logCount").textContent = data.length;
-
-  if(data.length) {
-    $("logs").textContent = data.map(x =>
-      new Date(x.created_at).toLocaleString()+" — "+x.event
-    ).join("\n");
-  }
-}
-
-async function loadSettings() {
-  const {data,error} = await db.from("panel_settings")
-    .select("*").maybeSingle();
-
-  if(error) return log("Настройки: "+error.message);
-
-  if(data) $("interval").value = data.interval_seconds;
-}
-
-$("saveSettings").onclick = async () => {
-  const seconds = Number($("interval").value);
-
-  if(!Number.isInteger(seconds) || seconds < 10 || seconds > 3600) {
-    alert("Интервал должен быть от 10 до 3600 секунд.");
+  if (error) {
+    showMessage(error.message);
     return;
   }
 
-  const {data:userData} = await db.auth.getUser();
-  if(!userData.user) return;
+  currentUser = null;
+  currentProfile = null;
 
-  const {error} = await db.from("panel_settings").upsert({
-    user_id:userData.user.id,
-    interval_seconds:seconds
-  },{onConflict:"user_id"});
+  $("app").classList.add("hidden");
+  $("auth").classList.remove("hidden");
 
-  if(error) return alert(error.message);
+  $("password").value = "";
 
-  log("Настройки сохранены.");
-};
+  setMode("login");
 
-$("refresh").onclick = loadData;
+});
 
-checkSession();
+/* =========================================
+   SESSION RESTORE
+========================================= */
+
+db.auth.onAuthStateChange((_event, session) => {
+
+  if (session?.user && !currentUser) {
+
+    currentUser = session.user;
+
+    loadDashboard().catch(error => {
+      console.error("Dashboard error:", error);
+      showMessage("Не удалось загрузить профиль.");
+    });
+
+  }
+
+});
+
+/* =========================================
+   INITIALIZATION
+========================================= */
+
+(async function init() {
+
+  try {
+
+    const { data, error } =
+      await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session?.user) {
+
+      currentUser = data.session.user;
+
+      await loadDashboard();
+
+    }
+
+  } catch (error) {
+
+    console.error("Startup error:", error);
+
+    showMessage(
+      "Ошибка подключения. Проверь настройки Supabase."
+    );
+
+  }
+
+})();
+
 </script>
+
 </body>
 </html>
